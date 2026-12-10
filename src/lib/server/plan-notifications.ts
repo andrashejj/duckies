@@ -14,8 +14,6 @@ export const taskNotificationRecipients = [
 ];
 
 type Mail = { to: string[]; subject: string; text: string };
-type NotificationRow = { id: string; payload: Mail; attempts: number };
-
 /** Must run inside the task transaction: a failed save never queues an email. */
 export async function queueTaskNotification(db: pg.PoolClient, taskId: string, actor: string, action: "created" | "changed" | "commented", detail: string) {
   // Explicitly enabled in production; local/preview edits must not mail the team.
@@ -38,49 +36,29 @@ export async function queueTaskNotification(db: pg.PoolClient, taskId: string, a
   return id;
 }
 
-/** Immediate delivery plus a cron retry. Locks prevent concurrent sends; Resend keys
- * cover a crash after provider acceptance. Stop before its 24-hour deduplication expires. */
-export async function deliverTaskNotifications(id?: string, limit = 5) {
-  if (process.env.PLAN_TASK_EMAILS_ENABLED !== "true") return { sent: 0, failed: 0 };
-  const counts = { sent: 0, failed: 0 };
-  for (let i = 0; i < (id ? 1 : limit); i++) {
-    const db = await getDatabase().connect();
-    try {
-      await db.query("BEGIN");
-      const result = await db.query<NotificationRow>(`SELECT id,payload,attempts FROM plan_task_notification
-        WHERE sent_at IS NULL AND next_attempt_at<=now() AND ($1::text IS NULL OR id=$1)
-        AND (first_attempt_at IS NULL OR first_attempt_at>now()-interval '23 hours')
-        ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`, [id ?? null]);
-      const row = result.rows[0];
-      if (!row) { await db.query("COMMIT"); break; }
-      // Persist the start separately before delivery would lose our lock. On a process
-      // crash the transaction rolls back, so the immutable created_at also bounds retries.
-      if ((await db.query("SELECT 1 FROM plan_task_notification WHERE id=$1 AND created_at<=now()-interval '23 hours'", [row.id])).rowCount) {
-        await db.query("UPDATE plan_task_notification SET last_error='Retry window expired; review provider delivery before resending.',next_attempt_at='infinity' WHERE id=$1", [row.id]);
-        await db.query("COMMIT");
-        counts.failed++;
-        continue;
-      }
-      try {
-        const providerId = await sendMail(row.payload, { idempotencyKey: `plan-task/${row.id}` });
-        await db.query("UPDATE plan_task_notification SET attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,now()),sent_at=now(),provider_id=$2,last_error=NULL WHERE id=$1", [row.id, providerId]);
-        counts.sent++;
-      } catch {
-        await db.query("UPDATE plan_task_notification SET attempts=attempts+1,first_attempt_at=COALESCE(first_attempt_at,now()),next_attempt_at=now()+interval '5 minutes',last_error='Email delivery unavailable; queued for retry.' WHERE id=$1", [row.id]);
-        counts.failed++;
-      }
-      await db.query("COMMIT");
-    } catch (error) {
-      await db.query("ROLLBACK");
-      throw error;
-    } finally { db.release(); }
-  }
-  return counts;
+async function deliverTaskNotification(id: string) {
+  const db = await getDatabase().connect();
+  try {
+    await db.query("BEGIN");
+    const result = await db.query<{ payload: Mail }>(`SELECT payload FROM plan_task_notification
+      WHERE id=$1 AND sent_at IS NULL AND attempts=0 FOR UPDATE SKIP LOCKED`, [id]);
+    const row = result.rows[0];
+    if (row) {
+      const providerId = await sendMail(row.payload, { idempotencyKey: `plan-task/${id}` }).catch(() => null);
+      await db.query(`UPDATE plan_task_notification SET attempts=1,first_attempt_at=now(),provider_id=$2::text,
+        sent_at=CASE WHEN $2 IS NOT NULL THEN now() END,
+        last_error=CASE WHEN $2 IS NULL THEN 'Email delivery unavailable.' END WHERE id=$1`, [id, providerId]);
+    }
+    await db.query("COMMIT");
+  } catch (error) {
+    await db.query("ROLLBACK");
+    throw error;
+  } finally { db.release(); }
 }
 
 /** Delivery trouble must never turn a committed task save into a retryable error. */
 export async function sendQueuedTaskNotification(id: string | null) {
-  if (!id) return;
-  try { await deliverTaskNotifications(id); }
-  catch { console.error("Task notification remains queued for retry."); }
+  if (!id || process.env.PLAN_TASK_EMAILS_ENABLED !== "true") return;
+  try { await deliverTaskNotification(id); }
+  catch { console.error("Could not complete the task notification."); }
 }
