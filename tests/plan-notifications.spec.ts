@@ -5,8 +5,6 @@ import { readFile } from "node:fs/promises";
 
 const db = new pg.Pool({ connectionString: process.env.DUCKIES_DATABASE_URL });
 const origin = "http://127.0.0.1:4329";
-const cron = "/api/cron/plan-notifications";
-const cronHeaders = { authorization: "Bearer duckies-test-cron-only" };
 const recipients = ["onody.dora@gmail.com", "tamas.kovacs@sunrise.ch", "niki.este.2022@ksz.edu-zg.ch", "andras@hejj.xyz"];
 
 test.beforeEach(async ({ request }) => {
@@ -54,24 +52,13 @@ test("task creation, real edits and comments notify all four; invalid, stale and
   expect(mails.filter(mail => mail.text.includes(`/branding-plan/tasks/${task.id}`))).toHaveLength(3);
 });
 
-test("provider failure preserves the saved task and retries once through the protected cron", async ({ request }) => {
-  expect((await request.get(cron)).status()).toBe(401);
-  expect((await request.get(cron, { headers: { authorization: "Bearer wrong" } })).status()).toBe(401);
+test("provider failure preserves the saved task and records the failed delivery", async ({ request }) => {
   const response = await request.post("/api/plan", { headers: { origin }, data: { milestoneId: "event", text: "TASK_MAIL_FAIL_ONCE Print these cards.", ownerId: "estelle", dueOn: "2026-10-05" } });
   expect(response.status()).toBe(201);
   const task = (await response.json()).task;
-  let row = (await db.query("SELECT * FROM plan_task_notification WHERE task_id=$1", [task.id])).rows[0];
+  const row = (await db.query("SELECT * FROM plan_task_notification WHERE task_id=$1", [task.id])).rows[0];
   expect(row).toMatchObject({ attempts: 1, sent_at: null, provider_id: null });
-  expect(row.last_error).toContain("queued for retry");
+  expect(row.last_error).toBe("Email delivery unavailable.");
   expect((await db.query("SELECT id FROM plan_task WHERE id=$1", [task.id])).rowCount).toBe(1);
-  await db.query("UPDATE plan_task_notification SET next_attempt_at=now() WHERE id=$1", [row.id]);
-  const responses = await Promise.all([request.get(cron, { headers: cronHeaders }), request.get(cron, { headers: cronHeaders })]);
-  const stats = await Promise.all(responses.map(r => r.json()));
-  expect(stats.reduce((sum, v) => sum + v.sent, 0)).toBe(1);
-  row = (await db.query("SELECT * FROM plan_task_notification WHERE task_id=$1", [task.id])).rows[0];
-  expect(row).toMatchObject({ attempts: 2, provider_id: "test-email", last_error: null });
-  expect(row.sent_at).toBeTruthy();
-  expect((await (await request.get(cron, { headers: cronHeaders })).json()).sent).toBe(0);
-  const mails = (await readFile(process.env.DUCKIES_TEST_MAIL_FILE!, "utf8")).trim().split("\n").map(line => JSON.parse(line));
-  expect(mails.filter(mail => mail.text.includes(`/branding-plan/tasks/${task.id}`))).toHaveLength(1);
+  expect((await request.get("/api/cron/plan-notifications")).status()).toBe(404);
 });
