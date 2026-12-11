@@ -8,10 +8,7 @@
 // with no manual list to maintain.
 //
 // If the share can't be reached (offline, sandboxed CI, share removed), we
-// fall back to the hardcoded `files` list, so the build never breaks. To
-// regenerate a fallback list by hand, run
-// `bash scripts/list-share-media.sh <token>` on a network that can reach
-// the host and paste its output.
+// fall back to the hardcoded `files` list, so the gallery can still render.
 
 export interface ShareConfig {
   base: string;

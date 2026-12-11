@@ -13,7 +13,7 @@ Site and member app for a volunteer-run, member-funded surf club for kids in Tam
 - Tailwind v4 via `@tailwindcss/vite`; Motion for entrance/scroll effects
 - Better Auth (email-code sign-in, emails via Resend) + PostgreSQL. Better Auth uses the `pg` pool in `src/lib/server/db.ts`; app queries use Prisma 7 (`@prisma/adapter-pg`, client generated to the gitignored `src/generated/prisma/`)
 - `pdf-lib` for signed waiver PDFs; `sharp` for photo processing (photos are stored in Postgres); optional OpenAI granola adviser
-- pnpm (version pinned in `package.json`), Node from `.nvmrc`. Ignore the stale `package-lock.json`.
+- pnpm (version pinned in `package.json`), Node from `.nvmrc`.
 
 ## Routes
 Public pages are prerendered; anything needing a session sets `export const prerender = false`. `src/middleware.ts` does session, membership, admin and branding-access checks and `no-store` headers for private paths — check it when adding a private route.
@@ -28,7 +28,7 @@ Public pages are prerendered; anything needing a session sets `export const prer
 - `src/lib/server/` — server-only DB, auth and feature logic; `src/lib/registration/` — registration, waivers, semesters, family; `src/lib/email/` — email sending
 - `src/lib/session.ts` — `getSession`/`isAdmin` used by middleware
 - `prisma/schema.prisma`, `prisma/migrations/`, `prisma/seed.ts`
-- `scripts/` — `member.ts`, `db-guard.ts`, `db-target.ts`, one-off admin tools (`import-kid.ts`, `correct-birth-date.ts`, `verify-waiver.ts`) and Nextcloud share listers (`list-*.sh`)
+- `scripts/` — `member.ts`, `db-guard.ts`, `db-target.ts`, `vercel-migrate.ts`, and local admin tools (`import-kid.ts`, `correct-birth-date.ts`, `verify-waiver.ts`)
 - Media: `public/media/`; members-only gallery files in `src/assets/gallery/` (bundled into the function by `astro.config.mjs`)
 
 ## Commands
