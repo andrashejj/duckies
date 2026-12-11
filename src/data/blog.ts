@@ -4,11 +4,7 @@ import { cupContentPlan } from "./cup-content-plan";
 import { cupEventPlan } from "./cup-event-plan";
 import type { EventPlan } from "../lib/event-plan";
 
-// The club logbook. Each post's media lives in a Nextcloud public share;
-// at build time we enumerate the share (src/lib/share-media.ts) and hotlink
-// server-side-resized previews. `media.files` is the offline fallback list —
-// regenerate it with `bash scripts/list-share-media.sh <token>` on a network
-// that can reach owncloud.justnet.pl and paste the output.
+// Posts with Nextcloud media use the checked-in filenames as an offline fallback.
 
 export interface BlogIllustration {
   src: string;

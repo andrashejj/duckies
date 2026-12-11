@@ -265,8 +265,7 @@ export const site = {
     ],
     // Photos from the day. They live in a Nextcloud public share; we hotlink
     // Nextcloud's `publicpreview` endpoint (sized server-side) per image.
-    // To (re)generate `files`, run `bash scripts/list-cup-photos.sh` on a
-    // network that can reach owncloud.justnet.pl and paste its output below.
+    // The checked-in filenames are the fallback when the share is unreachable.
     photos: {
       // The original share (kmNsjY62yRzergT) became password-protected; this
       // one holds the same 31 May album in a subfolder, next to the Little
