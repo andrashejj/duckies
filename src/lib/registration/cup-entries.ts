@@ -6,7 +6,7 @@ import { getSemester } from "./semesters";
 export type GuardianKid = {
   id: string;
   name: string;
-  // Signed registration + current semester paid: surfs the cup for free.
+  // Signed registration + membership paid or exempt: surfs the cup for free.
   member: boolean;
   registered: boolean;
 };

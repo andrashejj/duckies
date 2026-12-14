@@ -1,6 +1,6 @@
 import type { OrganiserKid } from "./records";
 import { rosterCell, rosterCellLabel, rosterTone } from "../members-ui";
-import { RECOMMENDED_AGE } from "./policy";
+import { paymentAmount, RECOMMENDED_AGE } from "./policy";
 
 type Kid = { id: string; name: string };
 export function rosterSearch(kid: Kid, organiser: boolean) {
@@ -14,7 +14,7 @@ export function rosterSearch(kid: Kid, organiser: boolean) {
 }
 export function matchesRosterFilter(kid: OrganiserKid, filter: string) {
   switch (filter) {
-    case "unpaid": return kid.payment?.status !== "paid" && kid.payment?.status !== "waived";
+    case "unpaid": return !kid.lifetimePaid && kid.payment?.status !== "paid" && kid.payment?.status !== "waived";
     case "unsigned": return !kid.waiverId;
     case "no-media": return kid.registration?.media !== "yes";
     case "water": return !kid.registration?.parentInWater;
@@ -44,6 +44,6 @@ export function rosterCells(kid: OrganiserKid) {
     cell("Waiver", kid.waiverId ? "Signed" : "Not signed", kid.waiverId ? "ok" : "pending"),
     cell("Media", r?.media === "yes" ? "Yes" : r?.media === "no" ? "No consent" : "Pending", r?.media === "no" ? "alert" : r?.media === "yes" ? "ok" : "pending"),
     cell("Parent in water", r?.parentInWater ? "Confirmed" : "Pending", r?.parentInWater ? "ok" : "pending"),
-    cell("Payment", paid ? `Paid${kid.payment.amountMur == null ? "" : ` · Rs ${kid.payment.amountMur}`}` : waived ? "No payment" : kid.payment ? "Unpaid" : "Pending", paid || waived ? "ok" : "pending"),
+    cell("Payment", paid ? `Paid${paymentAmount(kid.payment) ? ` · ${paymentAmount(kid.payment)}` : ""}` : kid.lifetimePaid ? "Lifetime member" : waived ? "No payment" : kid.payment ? "Unpaid" : "Pending", paid || kid.lifetimePaid || waived ? "ok" : "pending"),
   ];
 }

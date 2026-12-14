@@ -4,7 +4,7 @@ export const CUP_TERM = "cup-vol-2";
 export const CUP_LABEL = "Sunset Duckies Cup Vol. 02";
 export const CUP_ENTRY_FEE_MUR = 1000;
 export const isCupTerm = (term: string) => term.startsWith("cup-");
-// Where an entrant stands on the fee: free with the semester paid, or the
+// Where an entrant stands on the fee: free with membership, or the
 // entry paid on the cup's own term; waived when Andras records no payment
 // needed. Organisers see this; in public a waived entry is a wildcard and
 // everyone else a duckie, so nobody's fee shows.
