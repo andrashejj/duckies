@@ -58,7 +58,7 @@ export const shop = {
     dropLabel: "Drop 001 · Granola",
     tagline: "Reserve at sesh. Pickup at sesh.",
     intro:
-      "Sunset Duckies granola, baked in Tamarin by the club's families. Three flavours, 300 g pouches, small batches. Reserve a bag and pick it up at the Monday or Friday session.",
+      "Sunset Duckies granola, baked in Tamarin by the club's families. Three flavours, 300 g pouches, small batches. Reserve a bag and pick it up at the next club session.",
     steps: [
       {
         title: "Pick a flavour",
@@ -70,7 +70,7 @@ export const shop = {
       },
       {
         title: "Grab at sesh",
-        text: "Pickup at the Monday or Friday session, 4-6pm, Tamarin Bay. Andras hands it over on the beach.",
+        text: "Pick up from Andras at the next session. Check WhatsApp for the time and place.",
       },
     ],
     notes: [

@@ -15,7 +15,7 @@ export const GET = safeRoute(async ({ request, params }) => {
       [params.id],
     ),
     db.query(
-      "SELECT id,term,status,amount_mur,note,actor_email,recorded_at FROM club_payment_event WHERE kid_id=$1 ORDER BY recorded_at DESC",
+      "SELECT id,term,status,amount_mur,amount_usd,note,actor_email,recorded_at FROM club_payment_event WHERE kid_id=$1 ORDER BY recorded_at DESC",
       [params.id],
     ),
   ]);

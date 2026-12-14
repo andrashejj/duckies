@@ -126,7 +126,7 @@ const absoluteImage = new URL(image, siteOrigin).toString();
                 : "Surf sessions for kids in Tamarin Bay. Young duckies paddling out, getting amazing at surfing, and riding home into the sunset together."}
             </p>
             <div class="flex flex-wrap gap-3">
-              {(performance ? ["Everyday wear", "Surf wear", "Surf gear", "Surf nutrition"] : ["Monday + Friday", "4:00-6:00pm", site.location]).map(label => (
+              {(performance ? ["Everyday wear", "Surf wear", "Surf gear", "Surf nutrition"] : ["Follow the swell", "Surf calls on WhatsApp", site.location]).map(label => (
                 <Chip tone={performance ? "outline" : "sticker"}>{label}</Chip>
               ))}
             </div>

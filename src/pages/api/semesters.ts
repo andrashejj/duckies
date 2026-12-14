@@ -25,12 +25,12 @@ export const POST = safeRoute(async ({ request }) => {
   const parsed = semesterSchema.safeParse(await readBody(request));
   if (!parsed.success)
     throw new RegistrationError(
-      "Enter a unique semester ID, label, valid dates and fees.",
+      "Enter a unique semester ID, label, valid dates.",
     );
   const s = parsed.data;
   const result = await getDatabase().query(
-    `INSERT INTO club_semester (id,label,starts_on,ends_on,child_fee_mur,family_fee_mur) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING RETURNING id`,
-    [s.id, s.label, s.startsOn, s.endsOn, s.childFeeMur, s.familyFeeMur],
+    `INSERT INTO club_semester (id,label,starts_on,ends_on,child_fee_mur,family_fee_mur) VALUES ($1,$2,$3,$4,0,0) ON CONFLICT (id) DO NOTHING RETURNING id`,
+    [s.id, s.label, s.startsOn, s.endsOn],
   );
   if (!result.rowCount)
     throw new RegistrationError("That semester ID already exists.", 409);

@@ -19,7 +19,7 @@ import { duckiesRoster, memberForm, memberStatus, rosterAdd, rosterHead, rosterT
       <label>Search the lineup<input data-roster-search type="search" placeholder="Kid, guardian or phone…" autocomplete="off" /></label>
       <label data-roster-filter-label hidden>Show<select data-roster-filter aria-label="Show">
         <option value="all">All kids</option>
-        <option value="unpaid">Pending · unpaid this semester</option>
+        <option value="unpaid">Payment outstanding</option>
         <option value="unsigned">Waiver not signed</option>
         <option value="no-media">No media consent</option>
         <option value="younger">Under 7 · discuss readiness</option>
@@ -169,7 +169,7 @@ import { duckiesRoster, memberForm, memberStatus, rosterAdd, rosterHead, rosterT
         identity.append(name);
         const cup = (kid as OrganiserKid).cup;
         // Where the entry stands on the fee, however the family entered: pending
-        // until the semester or the entry is paid, or Andras marks no payment needed.
+        // until membership or the entry is paid, or Andras marks no payment needed.
         if (cup) { const flag = document.createElement("span"); flag.className = duckieFlag; flag.textContent = cup.payment === "paid" ? "Cup 02" : cup.payment === "waived" ? "Cup 02 · no payment" : "Cup 02 · pending"; flag.title = cup.payment === "paid" ? "Coming to the Cup Vol. 02 · paid" : cup.payment === "waived" ? "No payment needed — a wildcard in the public lineup" : cup.plan === "club" ? "Payment pending — free entry once the semester is paid" : "Payment pending — Cup-only entry fee"; identity.append(flag); }
         identity.append(chevron);
         summary.append(identity, ...rosterCells(kid as OrganiserKid));

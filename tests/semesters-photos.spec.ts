@@ -13,8 +13,6 @@ const newTerm = {
   label: "January 2027 semester",
   startsOn: "2027-01-11",
   endsOn: "2027-06-30",
-  childFeeMur: 3500,
-  familyFeeMur: 5500,
 };
 async function png() {
   return sharp({
@@ -95,7 +93,7 @@ test("semester payments are separate; switching the default never moves historic
       data: {
         term,
         status,
-        amountMur: 3000,
+        amountUsd: 100,
         note: "Received for selected semester",
       },
     });
@@ -119,6 +117,10 @@ test("semester payments are separate; switching the default never moves historic
   let roster = await (await request.get("/api/kids")).json();
   expect(roster.term.id).toBe(newTerm.id);
   expect(roster.kids[0].payment).toBeNull();
+  expect(roster.kids[0].lifetimePaid).toBe(true);
+  expect((await request.post(`/api/kids/${kidId}/payment`, {
+    headers: { origin }, data: { term: newTerm.id, status: "paid", amountMur: 100, note: "Wrong currency" },
+  })).status()).toBe(400);
   expect((await pay(newTerm.id)).status()).toBe(201);
   expect((await pay("2026-S2", "unpaid")).status()).toBe(201);
   expect(
@@ -333,22 +335,17 @@ test("guardian photo is staged until signature; new-semester views retain the pr
   ).toBe(201);
   expect((await db.query("SELECT updated_at FROM club_kid_photo")).rows[0].updated_at).not.toEqual(before);
   await request.post("/api/semesters", { headers: { origin }, data: newTerm });
+  await request.patch("/api/semesters", { headers: { origin }, data: { id: newTerm.id } });
   const roster = await (
     await request.get(`/api/kids?term=${newTerm.id}`)
   ).json();
   expect(roster.kids[0].registration.guardians[0].name).toBe("Parent Example");
   expect(roster.kids[0].waiverId).toBeTruthy();
   expect(roster.kids[0].payment).toBeNull();
+  expect(roster.kids[0].lifetimePaid).toBe(true);
+  expect(roster.kids[0].memberPaid).toBe(true);
   expect(roster.kids[0].photoVersion).toBeTruthy();
-  // Registration comes before payment: a new semester's link issues while unpaid.
-  expect(
-    (
-      await request.post(`/api/kids/${kidId}/link?term=${newTerm.id}`, {
-        headers: { origin },
-      })
-    ).status(),
-  ).toBe(201);
-  await pay(request, newTerm.id);
+  // A returning member can correct their registration without paying again.
   const next = await (
     await request.post(`/api/kids/${kidId}/link?term=${newTerm.id}`, {
       headers: { origin },
@@ -448,7 +445,7 @@ test("mobile owner creates a semester, records payment and uploads an avatar", a
     .getByRole("combobox", { name: "Payment semester", exact: true })
     .selectOption("2026-S2");
   await expect(
-    page.getByText("Pending · no payment recorded for this semester", {
+    page.getByText("Paid in another term · no renewal needed", {
       exact: true,
     }),
   ).toBeVisible();

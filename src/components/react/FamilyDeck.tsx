@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useHydrated } from "./useHydrated";
 import type { FamilyKid, FamilyProfile } from "../../lib/registration/family";
 import { CUP_LABEL } from "../../lib/registration/cup";
-import { RECOMMENDED_AGE } from "../../lib/registration/policy";
+import { paymentAmount, RECOMMENDED_AGE } from "../../lib/registration/policy";
 import { cn } from "../../lib/cn";
 import { memberForm, textButton } from "../../lib/members-ui";
 import {
@@ -47,8 +47,8 @@ const birthday = (iso: string) =>
 type Tone = { standing: Standing; label: string; note: string };
 function standingOf(kid: FamilyKid, termLabel: string): Tone {
   if (!kid.waiver) return { standing: "alert", label: "Not registered", note: "The registration and waiver still need signing." };
-  if (kid.member) return { standing: "ok", label: "Member", note: kid.payment?.status === "waived" ? `Registered, and no fee is due for ${termLabel}.` : `Registered, and ${termLabel} is paid.` };
-  return { standing: "pending", label: "Pending", note: `Registered. The place is confirmed once ${termLabel} is paid.` };
+  if (kid.member) return { standing: "ok", label: "Member", note: kid.payment?.status === "waived" ? `Registered, and no fee is due for ${termLabel}.` : "Lifetime member. No renewal needed." };
+  return { standing: "pending", label: "Pending", note: "Registered. Andras confirms membership once the one-off fee is recorded." };
 }
 
 async function api(url: string, method: string, body?: unknown) {
@@ -68,7 +68,7 @@ function Facts({ kid }: { kid: FamilyKid }) {
   const r = kid.registration;
   if (!r)
     return <p className={noteCopy}>Nothing is on file yet — the signed registration fills this in.</p>;
-  const rhythm = r.sessionsPerWeek === "2" ? "Twice a week · Monday + Friday" : r.sessionsPerWeek === "1" ? "Once a week" : "Not chosen on this form";
+  const rhythm = r.sessionsPerWeek === "flexible" ? "Flexible · depends on swell" : r.sessionsPerWeek === "2" ? "Twice a week" : r.sessionsPerWeek === "1" ? "Once a week" : "Not chosen on this form";
   return (
     <dl className={factList}>
       <div>
@@ -76,7 +76,7 @@ function Facts({ kid }: { kid: FamilyKid }) {
         <dd>{kid.age === null ? "—" : `${kid.age} years`} · born {birthday(r.dateOfBirth)}</dd>
       </div>
       <div>
-        <dt>Training rhythm</dt>
+        <dt>Training at registration</dt>
         <dd>{rhythm}</dd>
       </div>
       <div>
@@ -132,7 +132,7 @@ function History({ kid }: { kid: FamilyKid }) {
                 <span className={logWhen}>{day(payment.recordedAt)} · {payment.termLabel}</span>
                 <span className="mt-1 block">
                   {payment.status === "paid" ? "Paid" : payment.status === "waived" ? "No payment needed" : "Marked unpaid"}
-                  {payment.amountMur === null ? "" : ` · Rs ${payment.amountMur}`}
+                  {paymentAmount(payment) ? ` · ${paymentAmount(payment)}` : ""}
                 </span>
               </li>
             ))}
@@ -205,9 +205,9 @@ function Pass({ kid, termLabel, reload, report }: { kid: FamilyKid; termLabel: s
         </p>
       )}
       <div className={cn(passStub, "family-kid-row")}>
-        <span>{termLabel}</span>
+        <span>{kid.payment?.status === "paid" ? "Lifetime membership" : termLabel}</span>
         <span className={kid.payment?.status === "paid" || kid.payment?.status === "waived" ? "text-ok" : "text-caution"}>
-          {kid.payment?.status === "paid" ? `Paid${kid.payment.amountMur === null ? "" : ` · Rs ${kid.payment.amountMur}`}` : kid.payment?.status === "waived" ? "No payment needed" : kid.payment ? "Fee outstanding" : "Fee not recorded yet"}
+          {kid.payment?.status === "paid" ? `Paid${paymentAmount(kid.payment) ? ` · ${paymentAmount(kid.payment)}` : ""}` : kid.payment?.status === "waived" ? "No payment needed" : kid.payment ? "Fee outstanding" : "Fee not recorded yet"}
         </span>
       </div>
       <div className={cn(passStub, "family-kid-row")}>

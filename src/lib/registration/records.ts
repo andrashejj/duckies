@@ -41,11 +41,13 @@ function key() {
     throw new Error("An Ed25519 waiver key is required.");
   return result;
 }
-// The latest payment event decides whether a semester (or the cup) is paid.
+// A Cup receipt belongs to its edition. Club payments carry forward.
 export async function isPaid(kidId: string, term: string) {
   const { rows } = await getDatabase().query(
-    "SELECT status FROM club_payment_event WHERE kid_id=$1 AND term=$2 ORDER BY recorded_at DESC, id DESC LIMIT 1",
-    [kidId, term],
+    isCupTerm(term)
+      ? "SELECT status FROM club_payment_event WHERE kid_id=$1 AND term=$2 ORDER BY recorded_at DESC, id DESC LIMIT 1"
+      : "SELECT status FROM club_lifetime_payment WHERE kid_id=$1",
+    isCupTerm(term) ? [kidId, term] : [kidId],
   );
   return rows[0]?.status === "paid";
 }
@@ -111,7 +113,7 @@ export function bearer(request: Request) {
 }
 export async function linkInfo(hash: string) {
   const { rows } = await getDatabase().query(
-    `SELECT l.*, k.name, s.label AS term_label,s.child_fee_mur,s.family_fee_mur FROM club_registration_link l LEFT JOIN club_kid k ON k.id = l.kid_id LEFT JOIN club_semester s ON s.id=l.term
+    `SELECT l.*, k.name, s.label AS term_label FROM club_registration_link l LEFT JOIN club_kid k ON k.id = l.kid_id LEFT JOIN club_semester s ON s.id=l.term
     WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now() AND (l.kid_id IS NULL OR k.archived_at IS NULL)`,
     [hash],
   );
@@ -288,7 +290,7 @@ export async function completeRegistration(
         ).rows.map((row) => row.email as string);
         if (!current.includes(shared.guardians[0].email))
           throw new RegistrationError(
-            `${child.childName} is already registered with the club. Sign in with the guardian email on their registration to renew or correct it — or message the club on WhatsApp.`,
+            `${child.childName} is already registered with the club. Sign in with the guardian email on their registration to correct it — or message the club on WhatsApp.`,
           );
         const added = shared.guardians.find((guardian) => !current.includes(guardian.email));
         if (added)
@@ -326,12 +328,8 @@ export async function completeRegistration(
       );
       if (!photo.rowCount)
         throw new RegistrationError(`Add a profile photo for ${child.childName} before signing.`);
-      // Membership is training, so a semester needs a rhythm; a cup entry has none.
       if (isCupTerm(term)) delete registration.sessionsPerWeek;
-      else if (!registration.sessionsPerWeek)
-        throw new RegistrationError(
-          `Choose a training rhythm for ${child.childName}.`,
-        );
+      else registration.sessionsPerWeek ??= "flexible";
       const snapshot: SignedSnapshot = {
         id: randomUUID(),
         kidId: kidIds[index],
@@ -493,8 +491,7 @@ export type OrganiserKid = {
   contactPhone: string | null;
   photoVersion: string | null;
   waiverTerm: string | null;
-  // A member is a kid with a signed registration whose current semester is
-  // paid; the roster carries the payment half regardless of the term shown.
+  lifetimePaid: boolean;
   memberPaid: boolean;
   // Guardian emails (from the signed registration) that may sign in.
   approvedGuardians: string[];
@@ -513,17 +510,17 @@ export type OrganiserKid = {
 // The latest payment status a kid has on a term, or NULL if none is recorded.
 const paymentStatusSql = (kid: string, term: string) =>
   `(SELECT status FROM club_payment_event WHERE kid_id=${kid} AND term=${term} ORDER BY recorded_at DESC, id DESC LIMIT 1)`;
-// Membership, as one SQL predicate: a signed registration and the current
-// semester settled — paid, or no payment needed. Shared by the roster and the
-// cup so they never disagree.
+// A waiver of the fee applies to its semester only. A paid membership lasts.
+const lifetimePaidSql = (kid: string) =>
+  `EXISTS (SELECT 1 FROM club_lifetime_payment WHERE kid_id=${kid})`;
+const membershipStatusSql = (kid: string, term: string) =>
+  `(CASE WHEN ${lifetimePaidSql(kid)} THEN 'paid'
+    WHEN ${term} NOT LIKE 'cup-%' THEN ${paymentStatusSql(kid, term)} END)`;
 export const memberPaidSql = (kid: string, currentTerm: string) =>
-  `EXISTS (SELECT 1 FROM club_signed_waiver WHERE kid_id=${kid}) AND COALESCE(${paymentStatusSql(kid, currentTerm)} IN ('paid','waived'), false)`;
-// A Cup entrant's fee as a CupPayment: paid if the current semester or the
-// cup's own term is paid, waived if either is marked no payment needed, and
-// pending otherwise — however the family entered.
+  `EXISTS (SELECT 1 FROM club_signed_waiver WHERE kid_id=${kid}) AND COALESCE(${membershipStatusSql(kid, currentTerm)} IN ('paid','waived'), false)`;
 export const cupPaymentSql = (kid: string, currentTerm: string) =>
   `(SELECT CASE WHEN 'paid' IN (s, c) THEN 'paid' WHEN 'waived' IN (s, c) THEN 'waived' ELSE 'pending' END
-    FROM (SELECT ${paymentStatusSql(kid, currentTerm)} AS s, ${paymentStatusSql(kid, `'${CUP_TERM}'`)} AS c) p)`;
+    FROM (SELECT ${membershipStatusSql(kid, currentTerm)} AS s, ${paymentStatusSql(kid, `'${CUP_TERM}'`)} AS c) p)`;
 // A member kid's legal guardians are club members. Every write that can make
 // that true (a signed registration, the fee recorded, a guardian added) syncs
 // these kids' guardians; membership only ends by hand or with the last shared
@@ -540,9 +537,10 @@ export async function organiserRoster(term: string, currentTerm: string): Promis
   const { rows } = await getDatabase().query(
     `SELECT k.*, (SELECT updated_at FROM club_kid_photo WHERE kid_id=k.id) AS photo_version, w.term AS waiver_term, w.id AS waiver_id, w.signed_at, w.snapshot->'registration' AS registration, ${correctedBirthDateSql("w")} AS effective_dob,
     (SELECT json_build_object('dateOfBirth',c.date_of_birth,'previousDate',c.previous_date,'actorEmail',c.actor_email,'reason',c.reason,'recordedAt',c.recorded_at) FROM club_birth_date_correction c WHERE c.waiver_id=w.id AND c.kid_id=k.id ORDER BY c.recorded_at DESC,c.id DESC LIMIT 1) AS birth_date_correction,
-    (SELECT json_build_object('status',p.status,'amountMur',p.amount_mur,'note',p.note,'recordedAt',p.recorded_at) FROM club_payment_event p WHERE p.kid_id=k.id AND p.term=$1 ORDER BY recorded_at DESC, id DESC LIMIT 1) AS payment,
+    (SELECT json_build_object('status',p.status,'amountMur',p.amount_mur,'amountUsd',p.amount_usd,'note',p.note,'recordedAt',p.recorded_at) FROM club_payment_event p WHERE p.kid_id=k.id AND p.term=$1 ORDER BY recorded_at DESC, id DESC LIMIT 1) AS payment,
     (SELECT json_build_object('expiresAt',l.expires_at,'completedAt',l.completed_at) FROM club_registration_link l WHERE l.kid_id=k.id AND l.revoked_at IS NULL AND l.term=$1 ORDER BY created_at DESC LIMIT 1) AS link,
     (SELECT json_build_object('edition',c.edition,'member',c.member,'plan',c.plan,'payment',${cupPaymentSql("k.id", "$2")},'contactName',c.contact_name,'contactPhone',c.contact_phone,'createdAt',c.created_at) FROM club_cup_entry c WHERE c.kid_id=k.id ORDER BY c.created_at DESC LIMIT 1) AS cup,
+    ${lifetimePaidSql("k.id")} AS lifetime_paid,
     ${memberPaidSql("k.id", "$2")} AS member_paid,
     COALESCE((SELECT json_agg(m.email) FROM club_current_guardian g JOIN club_member m ON m.email=g.email WHERE g.kid_id=k.id), '[]'::json) AS approved_guardians,
     COALESCE((SELECT json_agg(json_build_object('name',COALESCE(p.name,g.name),'email',g.email,'phone',COALESCE(p.phone,g.phone),'relationship',g.relationship)) FROM club_current_guardian g LEFT JOIN club_parent_profile p ON p.email=g.email WHERE g.kid_id=k.id), '[]'::json) AS family_guardians
@@ -564,6 +562,7 @@ export async function organiserRoster(term: string, currentTerm: string): Promis
     contactPhone: row.contact_phone,
     photoVersion: row.photo_version,
     waiverTerm: row.waiver_term,
+    lifetimePaid: row.lifetime_paid,
     memberPaid: row.member_paid,
     approvedGuardians: row.approved_guardians,
     familyGuardians: row.family_guardians,

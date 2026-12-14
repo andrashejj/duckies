@@ -234,7 +234,7 @@ const plan = "grid h-full content-start gap-1 rounded-2xl border-2 border-edge b
           <div class="mt-6 flex flex-wrap gap-3">
             <Chip>{cup.memberFeeLabel} for members</Chip>
             <Chip>{cup.entryFeeLabel} per child · Cup only</Chip>
-            <Chip>{site.membership.feeLabelLong}</Chip>
+            <Chip>{site.membership.feeLabel}</Chip>
             <Chip>Age 7+</Chip>
           </div>
           <p class="mt-6 max-w-xl text-sm leading-6 text-fg/70">{cup.form.footnote}</p>
@@ -406,7 +406,7 @@ const plan = "grid h-full content-start gap-1 rounded-2xl border-2 border-edge b
       name.textContent = kid.name;
       const tag = document.createElement("span");
       tag.className = kidTag;
-      tag.textContent = kid.registered ? "on the list ✓" : kid.member ? "member · free" : "semester fee pending";
+      tag.textContent = kid.registered ? "on the list ✓" : kid.member ? "member · free" : "membership pending";
       const button = document.createElement("button");
       button.type = "button";
       button.className = kidButton;
@@ -420,7 +420,7 @@ const plan = "grid h-full content-start gap-1 rounded-2xl border-2 border-edge b
           if (!response.ok) throw new Error(data.error ?? "Couldn't register. Try again in a sec.");
           status.textContent = data.status === "member"
             ? `🔒 ${data.kidName} is locked in — free, you're a member. See you Friday 16 October, from 14:00.`
-            : `${data.kidName} is on the list! We don't see this semester's fee yet — sort it with Andras and the Cup is free; otherwise it's Rs 1,000 on the day.`;
+            : `${data.kidName} is on the list! We don't see the membership fee yet — sort it with Andras and the Cup is free; otherwise it's Rs 1,000 on the day.`;
           lineupChanged();
           await loadKids();
         } catch (error) {

@@ -21,6 +21,7 @@ export type FamilyPayment = {
   termLabel: string;
   status: string;
   amountMur: string | null;
+  amountUsd: string | null;
   recordedAt: string;
 };
 export type FamilyWaiver = { id: string; term: string; termLabel: string; signedAt: string };
@@ -34,9 +35,9 @@ export type FamilyKid = {
   // signature strokes — the PDF is the record, not the page.
   registration: Omit<RegistrationInput, "signature"> | null;
   waiver: FamilyWaiver | null;
-  // The current semester's payment, as the club last recorded it.
+  // The lifetime receipt takes precedence over the current term.
   payment: FamilyPayment | null;
-  // Registered and the current semester paid: a duckie in good standing.
+  // Registered and paid for life or exempt for this term.
   member: boolean;
   // The private registration link the club has open for this kid, if any.
   invitation: { expiresAt: string; completedAt: string | null } | null;
@@ -58,8 +59,10 @@ const kidColumns = `SELECT k.id, k.name, k.contact_name, k.contact_phone,
   w.id AS waiver_id, w.term AS waiver_term, w.signed_at,
   (SELECT label FROM club_semester WHERE id=w.term) AS waiver_term_label,
   w.snapshot->'registration' AS registration,
-  (SELECT json_build_object('term',p.term,'termLabel',(SELECT label FROM club_semester WHERE id=p.term),'status',p.status,'amountMur',p.amount_mur,'recordedAt',p.recorded_at)
-    FROM club_payment_event p WHERE p.kid_id=k.id AND p.term=$2 ORDER BY p.recorded_at DESC, p.id DESC LIMIT 1) AS payment,
+  (SELECT json_build_object('term',p.term,'termLabel',(SELECT label FROM club_semester WHERE id=p.term),'status',p.status,'amountMur',p.amount_mur,'amountUsd',p.amount_usd,'recordedAt',p.recorded_at)
+    FROM club_payment_event p LEFT JOIN club_lifetime_payment l ON l.kid_id=p.kid_id
+    WHERE p.kid_id=k.id AND (p.id=l.id OR (l.id IS NULL AND p.term=$2))
+    ORDER BY p.recorded_at DESC, p.id DESC LIMIT 1) AS payment,
   (SELECT json_build_object('expiresAt',l.expires_at,'completedAt',l.completed_at)
     FROM club_registration_link l WHERE l.kid_id=k.id AND l.revoked_at IS NULL AND l.expires_at > now() ORDER BY l.created_at DESC LIMIT 1) AS invitation,
   (SELECT json_build_object('edition',c.edition,'member',c.member,'plan',c.plan,'createdAt',c.created_at)
@@ -98,7 +101,7 @@ async function familyHistory(kidIds: string[]) {
       [kidIds],
     ),
     db.query(
-      `SELECT p.kid_id, p.term, COALESCE(s.label, p.term) AS term_label, p.status, p.amount_mur, p.recorded_at
+      `SELECT p.kid_id, p.term, COALESCE(s.label, p.term) AS term_label, p.status, p.amount_mur, p.amount_usd, p.recorded_at
       FROM club_payment_event p LEFT JOIN club_semester s ON s.id=p.term
       WHERE p.kid_id = ANY($1::uuid[]) ORDER BY p.recorded_at DESC, p.id`,
       [kidIds],
@@ -112,7 +115,7 @@ async function familyHistory(kidIds: string[]) {
   for (const row of paid.rows)
     payments.set(row.kid_id, [
       ...(payments.get(row.kid_id) ?? []),
-      { term: row.term, termLabel: row.term_label, status: row.status, amountMur: row.amount_mur, recordedAt: row.recorded_at },
+      { term: row.term, termLabel: row.term_label, status: row.status, amountMur: row.amount_mur, amountUsd: row.amount_usd, recordedAt: row.recorded_at },
     ]);
   return { waivers, payments };
 }

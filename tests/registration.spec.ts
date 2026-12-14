@@ -527,7 +527,7 @@ test("mobile guardian completes, signs and downloads; organiser sees acknowledge
     if (new URL(request.url()).pathname === "/api/registration" && request.method() === "POST") submissions++;
   });
   const submit = page.locator("#submit-registration");
-  const rhythm = page.getByLabel("Training rhythm", { exact: true });
+  await expect(page.locator("#membership-covers")).toContainText("No fixed schedule");
   await submit.click();
   const childPhoto = page.getByLabel("Profile photo (required)", { exact: true });
   await expect(childPhoto).toBeFocused();
@@ -543,18 +543,6 @@ test("mobile guardian completes, signs and downloads; organiser sees acknowledge
   await expect(page.locator('[data-child] [data-photo-status]')).toHaveText("Photo removed.");
   await expect(childPhoto).toHaveAttribute("required", "");
   await chooseProfilePhoto(page.locator("[data-child]"));
-  await submit.click();
-  await expect(rhythm).toBeFocused();
-  await expect(rhythm).toBeInViewport();
-  await expect(rhythm).toHaveAttribute("aria-invalid", "true");
-  await expect(rhythm).toHaveAccessibleDescription("Choose a training rhythm.");
-  await expect(page.getByText("Choose a training rhythm.", { exact: true })).toBeInViewport();
-  await expect(page.locator("#validation-summary")).toContainText("highlighted fields");
-  expect(submissions).toBe(0);
-  await rhythm.selectOption("2");
-  await expect(rhythm).not.toHaveAttribute("aria-invalid");
-  await expect(page.locator("#validation-summary")).toBeEmpty();
-
   // Invalid values and unchecked acknowledgements receive the same visible
   // feedback, and fixing one field moves the next attempt to the next error.
   const email = page.getByLabel("Email · guardian 1", { exact: true });
@@ -621,7 +609,7 @@ test("mobile guardian completes, signs and downloads; organiser sees acknowledge
     page.getByText("NO CONSENT — exclude or blur", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("9 years · born 2017-03-13", { exact: true })).toBeVisible();
-  await expect(page.getByText("Twice a week · Monday + Friday", { exact: true })).toBeVisible();
+  await expect(page.getByText("Flexible · depends on swell", { exact: true })).toBeVisible();
   await page
     .getByRole("button", { name: "Update payment", exact: true })
     .click();
@@ -633,7 +621,7 @@ test("mobile guardian completes, signs and downloads; organiser sees acknowledge
     .getByRole("button", { name: /^Save payment status/ })
     .click();
   await expect(page.getByText(/Unpaid · amount not recorded · Refunded/)).toBeVisible();
-  await expect(page.getByText("Pending · registered, current semester not paid", { exact: true })).toBeVisible();
+  await expect(page.getByText("Pending · registered, membership fee outstanding", { exact: true })).toBeVisible();
   // Links no longer wait for payment; the WhatsApp text says the place is pending.
   await page
     .getByRole("button", { name: "Generate registration link", exact: true })
@@ -688,7 +676,6 @@ test("a family fills in every child on one form and signs the waiver once for al
       await chooseProfilePhoto(page.locator("[data-child]").nth(at - 1));
       await page.getByLabel(`Child’s full name · duckie ${at}`, { exact: true }).fill(name);
       await page.getByLabel(`Date of birth · duckie ${at}`, { exact: true }).fill(`201${5 + index}-05-04`);
-      await page.getByLabel(`Training rhythm · duckie ${at}`, { exact: true }).selectOption(index === 1 ? "1" : "2");
       await page
         .getByLabel(`Medical conditions, allergies or medication · duckie ${at}`, { exact: true })
         .fill(index === 2 ? "Peanut allergy" : "");
@@ -725,7 +712,7 @@ test("a family fills in every child on one form and signs the waiver once for al
   // One signing, one signature, one set of guardians — three sealed records.
   expect(new Set(signed.rows.map((row) => row.signing_group)).size).toBe(1);
   expect(signed.rows.every((row) => row.pdf_bytes > 1000)).toBe(true);
-  expect(signed.rows.map((row) => row.r.sessionsPerWeek)).toEqual(["2", "1", "2"]);
+  expect(signed.rows.map((row) => row.r.sessionsPerWeek)).toEqual(["flexible", "flexible", "flexible"]);
   expect(signed.rows.map((row) => row.r.medicalNotes)).toEqual(["", "", "Peanut allergy"]);
   expect(signed.rows.map((row) => row.r.signerName)).toEqual(Array(3).fill("Sibling Parent"));
   expect(signed.rows[0].also).toEqual(["Bo Sibling", "Cy Sibling"]);
@@ -743,7 +730,6 @@ test("a family fills in every child on one form and signs the waiver once for al
   await page.getByRole("button", { name: "Edit details, add a duckie, sign again", exact: true }).click();
   await expect(page.locator("[data-child]")).toHaveCount(3);
   await expect(page.getByLabel("Child’s full name · duckie 2", { exact: true })).toHaveValue("Bo Sibling");
-  await expect(page.getByLabel("Training rhythm · duckie 2", { exact: true })).toHaveValue("1");
   // A child whose waiver is signed stays on the form; only the club archives one.
   await expect(page.locator("[data-remove-child]:not([hidden])")).toHaveCount(0);
   await page.getByRole("button", { name: "Add another child", exact: true }).click();
@@ -773,7 +759,6 @@ test("the signed page leads back to a fresh form that remembers the family", asy
   await chooseProfilePhoto(page.locator("[data-child]"));
   await page.getByLabel("Child’s full name", { exact: true }).fill("Elder Sibling");
   await page.getByLabel("Date of birth", { exact: true }).fill("2016-05-04");
-  await page.getByLabel("Training rhythm", { exact: true }).selectOption("1");
   for (const [label, value] of [
     ["Full name · guardian 1", "Later Parent"],
     ["Relationship · guardian 1", "Mother"],
@@ -819,7 +804,6 @@ test("younger children can sign up with parent guidance and a private organiser 
   await expect(warning).toBeHidden();
   await expect(birthday).not.toHaveAttribute("aria-describedby");
   await birthday.fill(dob);
-  await page.getByLabel("Training rhythm", { exact: true }).selectOption("2");
   for (const [label, value] of [
     ["Full name · guardian 1", "Test Guardian"],
     ["Relationship · guardian 1", "Parent"],

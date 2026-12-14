@@ -1,3 +1,5 @@
+import { isCupTerm } from "./cup";
+import { membership } from "./policy";
 import type { Semester } from "./semesters";
 import { ctaClass } from "../ui";
 import { semesterControls as semesterControlsClass, semesterForm, textButton } from "../members-ui";
@@ -25,7 +27,7 @@ export function semesterControls(
   root.append(label);
   select.onchange = () => void change(select.value);
   const fee = document.createElement("p");
-  fee.textContent = `Rs ${selected.childFeeMur} per child / Rs ${selected.familyFeeMur} per family. Each semester has its own payment status.`;
+  fee.textContent = isCupTerm(selected.id) ? `Cup entry · Rs ${selected.childFeeMur}` : `${membership.feeLabel}. Prior membership payments count for life.`;
   root.append(fee);
   async function save(method: string, body: unknown) {
     const r = await fetch("/api/semesters", {
@@ -66,18 +68,6 @@ export function semesterControls(
       ["label", "Semester name", "text", ""],
       ["startsOn", "Start date (optional)", "date", ""],
       ["endsOn", "End date (optional)", "date", ""],
-      [
-        "childFeeMur",
-        "Fee per child (Rs)",
-        "number",
-        String(selected.childFeeMur),
-      ],
-      [
-        "familyFeeMur",
-        "Fee per family (Rs)",
-        "number",
-        String(selected.familyFeeMur),
-      ],
     ]) {
       const l = document.createElement("label");
       l.textContent = title;
@@ -86,11 +76,7 @@ export function semesterControls(
       i.type = type;
       i.value = value;
       i.required = !name.endsWith("On");
-      if (type === "number") {
-        i.min = "0";
-        i.max = "1000000";
-        i.step = ".01";
-      } else if (type === "text") i.maxLength = name === "id" ? 40 : 100;
+      if (type === "text") i.maxLength = name === "id" ? 40 : 100;
       l.append(i);
       form.append(l);
     }
@@ -110,8 +96,6 @@ export function semesterControls(
           label: d.get("label"),
           startsOn: d.get("startsOn") || null,
           endsOn: d.get("endsOn") || null,
-          childFeeMur: Number(d.get("childFeeMur")),
-          familyFeeMur: Number(d.get("familyFeeMur")),
         });
         await change(id);
         report(

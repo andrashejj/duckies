@@ -2,7 +2,7 @@ import type { Semester } from "./semesters";
 import type { OrganiserKid } from "./records";
 import { CUP_ENTRY_FEE_MUR, CUP_LABEL, isCupTerm } from "./cup";
 import { ctaClass } from "../ui";
-import { RECOMMENDED_AGE } from "./policy";
+import { paymentAmount, membership, RECOMMENDED_AGE } from "./policy";
 import { duckieActions, duckieBox, duckieDetails, duckieFacts, duckiePhotoForm, duckieShare, textButton } from "../members-ui";
 const text = (tag: string, value: string) => {
   const element = document.createElement(tag);
@@ -109,36 +109,37 @@ export function kidOverview(
   );
   fact("Medical notes", r ? r.medicalNotes || "None reported" : "Not supplied");
   fact(
-    "Training rhythm",
+    "Training at registration",
     r
       ? r.sessionsPerWeek === "2"
-        ? "Twice a week · Monday + Friday"
+        ? "Twice a week"
         : r.sessionsPerWeek === "1"
           ? "Once a week"
-          : kid.cup && !kid.cup.member
-            ? "None · cup entry only"
-            : "Not chosen (older form)"
+          : r.sessionsPerWeek === "flexible"
+            ? "Flexible · depends on swell"
+            : kid.cup && !kid.cup.member
+              ? "None · cup entry only"
+              : "Not chosen (older form)"
       : "Not supplied",
   );
+  const cupTerm = isCupTerm(semester.id);
   const paid = kid.payment?.status === "paid";
   fact(
     `Payment · ${semester.label}`,
     kid.payment?.status === "waived"
       ? `No payment needed · ${kid.payment.note}`
       : kid.payment
-      ? `${paid ? "Paid" : "Unpaid"}${kid.payment.amountMur === null ? " · amount not recorded" : ` · Rs ${kid.payment.amountMur}`} · ${kid.payment.note}`
-      : "Pending · no payment recorded for this semester",
+      ? `${paid ? "Paid" : "Unpaid"} · ${paymentAmount(kid.payment) ?? "amount not recorded"} · ${kid.payment.note}`
+      : kid.lifetimePaid && !cupTerm ? "Paid in another term · no renewal needed" : "No payment recorded for this term",
   );
-  // Membership is the signed registration plus the current semester paid (or
-  // no payment needed) — whatever term the roster is showing right now.
   fact(
     "Membership",
     kid.memberPaid
-      ? semester.isCurrent && kid.payment?.status === "waived"
+      ? !kid.lifetimePaid
         ? "Member · registered, no payment needed this semester"
-        : "Member · registered and current semester paid"
+        : "Lifetime member · paid"
       : kid.waiverId
-        ? "Pending · registered, current semester not paid"
+        ? "Pending · registered, membership fee outstanding"
         : "Pending · registration not signed yet",
   );
   if (kid.cup)
@@ -152,11 +153,11 @@ export function kidOverview(
           : kid.cup.payment === "paid"
           ? "Entry paid"
           : kid.cup.member || (kid.waiverTerm && !isCupTerm(kid.waiverTerm))
-            ? `Club registration on file, semester unpaid · Rs ${CUP_ENTRY_FEE_MUR} entry unless the semester is paid first`
+            ? `Club registration on file, membership pending · Rs ${CUP_ENTRY_FEE_MUR} entry unless membership is paid first`
             // The family asked to join the club, so this is not a Rs 1,000 cup
             // entry — it is a membership waiting on its form and its fee.
             : kid.cup.plan === "club"
-              ? "Joining the club · membership registration not signed yet · free entry once the semester is paid"
+              ? "Joining the club · membership registration not signed yet · free entry once membership is paid"
               : `Cup-only · Rs ${CUP_ENTRY_FEE_MUR} entry${kid.waiverTerm && isCupTerm(kid.waiverTerm) ? "" : " · cup form not signed yet"}`
       } · registered ${new Date(kid.cup.createdAt).toLocaleDateString()} · ${kid.cup.contactName} · ${kid.cup.contactPhone}`,
     );
@@ -185,7 +186,7 @@ export function kidOverview(
     const access = document.createElement("div");
     access.className = duckieBox;
     access.append(text("h3", "Club membership access"));
-    access.append(text("p", "All linked guardians can sign in to their own family, and become club members once the registration is signed and the semester paid. Membership opens the full lineup and gallery; the family can use the shop."));
+    access.append(text("p", "All linked guardians can sign in to their own family, and become club members once the registration is signed and membership paid. Membership opens the full lineup and gallery; the family can use the shop."));
     for (const guardian of kid.familyGuardians) {
       const email = guardian.email.toLowerCase();
       const approved = (kid.approvedGuardians ?? []).includes(email);
@@ -241,9 +242,9 @@ export function kidOverview(
         /\D/g,
         "",
       );
-      const message = paid
+      const message = cupTerm ? `Hi! Here’s ${kid.name}’s Cup entry form: ${data.url}` : kid.lifetimePaid
         ? `Hi! Thanks for paying ${kid.name}'s Sunset Duckies membership. Please complete and sign the registration here: ${data.url}\nNo login needed. This link is private and expires in 14 days — you can also use it to correct any details after signing.`
-        : `Hi! Here is ${kid.name}'s Sunset Duckies registration: ${data.url}\nNo login needed — fill it in and sign, about five minutes. The place is confirmed once the semester fee is paid. This link is private and expires in 14 days; you can also use it to correct any details after signing.`;
+        : `Hi! Here is ${kid.name}'s Sunset Duckies registration: ${data.url}\nNo login needed — fill it in and sign, about five minutes. Membership is ${membership.feeLabel}. ${membership.paidNote} This link is private and expires in 14 days; you can also use it to correct any details after signing.`;
       const whatsapp = link(
         "Send via WhatsApp",
         `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
@@ -320,7 +321,7 @@ export function kidOverview(
           history.append(
             text(
               "p",
-              `${p.term} · ${p.status === "waived" ? "no payment needed" : `${p.status} · ${p.amount_mur === null ? "amount not recorded" : `Rs ${p.amount_mur}`}`} · ${p.note} · ${p.actor_email} · ${new Date(p.recorded_at).toLocaleString()}`,
+              `${p.term} · ${p.status === "waived" ? "no payment needed" : `${p.status} · ${paymentAmount({ amountUsd: p.amount_usd, amountMur: p.amount_mur }) ?? "amount not recorded"}`} · ${p.note} · ${p.actor_email} · ${new Date(p.recorded_at).toLocaleString()}`,
             ),
           );
       } catch (error) {
@@ -353,13 +354,13 @@ export function kidOverview(
     }
     select.value = kid.payment?.status ?? "paid";
     statusLabel.append(select);
-    const amountLabel = text("label", "Amount received (Rs, optional)");
+    const amountLabel = text("label", cupTerm ? "Amount received (Rs, optional)" : "Amount received (USD, optional)");
     const amount = document.createElement("input");
     amount.type = "number";
     amount.min = "0";
     amount.max = "1000000";
     amount.step = "0.01";
-    amount.value = kid.payment?.amountMur ?? "";
+    amount.value = (cupTerm ? kid.payment?.amountMur : kid.payment?.amountUsd) ?? "";
     amountLabel.append(amount);
     const noteLabel = text("label", "Payment note / reference");
     const note = document.createElement("input");
@@ -376,7 +377,8 @@ export function kidOverview(
       noteLabel,
       text(
         "p",
-        `Applies to ${semester.label}. Fees: Rs ${semester.childFeeMur} per child / Rs ${semester.familyFeeMur} per family. Amount is the total recorded for this child or the attributed family payment; explain shared payments in the note. No payment needed makes a Cup entrant a wildcard in the public lineup.`,
+        cupTerm ? `Cup entry only · Rs ${semester.childFeeMur}. This does not confer membership.`
+          : `${membership.feeLabel}. Mark each covered child paid. Record the family amount only once and reference it in siblings’ notes. Corrections apply to ${semester.label} only. A fee waiver covers this term only.`,
       ),
       text(
         "p",
@@ -391,7 +393,7 @@ export function kidOverview(
         await api(`/api/kids/${kid.id}/payment`, "POST", {
           term: semester.id,
           status: select.value,
-          amountMur: amount.value === "" ? null : Number(amount.value),
+          [cupTerm ? "amountMur" : "amountUsd"]: amount.value === "" ? null : Number(amount.value),
           note: note.value,
         });
         await reload();
