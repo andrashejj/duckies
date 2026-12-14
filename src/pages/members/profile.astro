@@ -23,7 +23,7 @@ const events = upcomingEvents({ term: profile?.term ?? null });
     {!profile ? <div role="alert"><p>Your family's page couldn't load. Please try again.</p><a href="/members/profile" class="family-text-link">Try again</a></div> : <>
       <FamilyDeck client:load profile={profile} />
       <details class="family-reference">
-        <summary>Club dates & semester fees</summary>
+        <summary>Club dates & lifetime membership</summary>
         {session.member && <>
           <h3>Upcoming club dates</h3>
           <ul class="family-dates" aria-label="Upcoming club dates">{events.map(event => <li>
@@ -33,9 +33,10 @@ const events = upcomingEvents({ term: profile?.term ?? null });
           {!events.length && <p>No dates on the board right now. The club posts the next semester on WhatsApp.</p>}
         </>}
         <h3>{profile.term.label}</h3>
-        <p>Rs {profile.term.childFeeMur.toLocaleString("en-US")} per child · Rs {profile.term.familyFeeMur.toLocaleString("en-US")} for the whole family.</p>
+        <p>{site.membership.feeLabel}. {site.membership.paidNote}</p>
         <h3>What it covers</h3>
         <ul>{membershipCovers.included.map(line => <li>{line}</li>)}</ul>
+        <p>{site.membership.fundingNote}</p>
         <h3>Bring your own</h3>
         <p>A surfboard and a wetsuit or rashie, every session. The club doesn't lend, rent or store gear.</p>
         <a class="family-text-link" href={site.whatsappUrl} target="_blank" rel="noreferrer">Questions? Message the club</a>

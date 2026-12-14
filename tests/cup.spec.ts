@@ -85,7 +85,7 @@ for (const [type, title, cupOnly, cupIncluded] of [
     await expect(page.locator("#cup-covers")).toBeVisible({ visible: cupOnly });
     await expect(page.locator("#membership-covers")).toBeVisible({ visible: !cupOnly });
     await expect(page.locator("#cup-included")).toBeVisible({ visible: cupIncluded });
-    await expect(page.getByLabel("Training rhythm", { exact: true })).toBeVisible({ visible: !cupOnly });
+    await expect(page.locator("#membership-covers").getByText(/No fixed schedule/)).toBeVisible({ visible: !cupOnly });
     await expect(page.locator("#submit-registration")).toContainText(cupOnly ? "Cup entry" : "club membership");
     // Visiting stores nothing; the first photo opens a draft, kept in the address bar.
     expect((await db.query("SELECT count(*)::int AS n FROM club_registration_link")).rows[0].n).toBe(0);
@@ -126,7 +126,7 @@ test("anyone joins the club from the public form: nothing on the roster until th
   expect((await missing.json()).error).toContain("Choose club membership, the Cup, or both");
   expect((await guest.post("/api/registration", { headers, data: { ...submission(payload("Noa New")), plan: "club" } })).status()).toBe(201);
   const info = await (await guest.get("/api/registration", { headers })).json();
-  expect(info).toMatchObject({ cup: false, cupIncluded: false, paid: false, term: "2026-S2", childName: "Noa New", childFeeMur: 3000, familyFeeMur: 5000 });
+  expect(info).toMatchObject({ cup: false, cupIncluded: false, paid: false, term: "2026-S2", childName: "Noa New" });
   expect(info.completedAt).toBeTruthy();
   expect((await db.query("SELECT count(*)::int AS n FROM club_cup_entry")).rows[0].n).toBe(0);
   // The same guardian on a fresh public form re-signs the same duckie — a
@@ -176,7 +176,7 @@ test("a family joining the club and the Cup signs the semester form, and every c
   const phone = "+230 5900 5566";
   const { response, headers } = await signDraft("both", payload("Kai Joiner", "kai@example.com", phone), payload("Lou Joiner", "kai@example.com", phone));
   expect(response.status()).toBe(201);
-  expect(await (await guest.get("/api/registration", { headers })).json()).toMatchObject({ cup: false, cupIncluded: true, term: "2026-S2", childName: "Kai Joiner", childFeeMur: 3000 });
+  expect(await (await guest.get("/api/registration", { headers })).json()).toMatchObject({ cup: false, cupIncluded: true, term: "2026-S2", childName: "Kai Joiner" });
   expect((await db.query("SELECT k.name, c.member, c.plan FROM club_cup_entry c JOIN club_kid k ON k.id=c.kid_id WHERE edition=$1 ORDER BY k.name", [CUP_TERM])).rows)
     .toEqual([{ name: "Kai Joiner", member: false, plan: "club" }, { name: "Lou Joiner", member: false, plan: "club" }]);
   expect((await db.query("SELECT DISTINCT term FROM club_signed_waiver")).rows).toEqual([{ term: "2026-S2" }]);
@@ -196,7 +196,7 @@ test("the roster tells a family who joined the club apart from a cup-only entry"
   await page.goto("/admin/kids", { waitUntil: "domcontentloaded" });
   const joining = page.locator(".duckie-profile").filter({ hasText: "Kai Joiner" });
   await joining.locator(".duckie-summary").click();
-  await expect(joining).toContainText("Club registration on file, semester unpaid");
+  await expect(joining).toContainText("Club registration on file, membership pending");
   await expect(joining).not.toContainText("Cup-only");
   const visitor = page.locator(".duckie-profile").filter({ hasText: "Nina Visitor" });
   await visitor.locator(".duckie-summary").click();
@@ -227,7 +227,7 @@ test("every cup entrant is payment pending until the fee is paid, and a wildcard
   const andras = await playwright.request.newContext({ baseURL: origin });
   await signIn(andras, owner);
   const record = async (kidId: string, term: string, status: string) =>
-    expect((await andras.post(`/api/kids/${kidId}/payment`, post({ term, status, amountMur: 500, note: "Test" }))).status()).toBe(201);
+    expect((await andras.post(`/api/kids/${kidId}/payment`, post({ term, status, [term === CUP_TERM ? "amountMur" : "amountUsd"]: term === CUP_TERM ? 500 : 100, note: "Test" }))).status()).toBe(201);
   await record(kai, "2026-S2", "paid");
   await record(lou, "2026-S2", "waived");
   await record(nina, CUP_TERM, "waived");
@@ -392,7 +392,7 @@ test("a club family signs in, sees only its own kids and registers them; sign-in
   await page.goto("/admin/kids", { waitUntil: "domcontentloaded" });
   await page.locator(".duckie-summary").filter({ hasText: "Zoë T." }).click();
   const open = page.locator(".duckie-profile[open]");
-  await expect(open.getByText("Member · registered and current semester paid", { exact: true })).toBeVisible();
+  await expect(open.getByText("Lifetime member · paid", { exact: true })).toBeVisible();
   await expect(open.getByText("Club member · free entry")).toBeVisible();
   await expect(open.getByText(`Test Guardian · ${guardian} · club member`)).toBeVisible();
   await open.getByRole("button", { name: "Revoke membership" }).click();
@@ -435,7 +435,7 @@ test("the cup page: members are sent to sign in and pick their kids; a new famil
   await page.goto("/sunset-duckies-cup-vol-2#register", { waitUntil: "domcontentloaded" });
   await expect(page.locator("[data-member-email]")).toHaveText(guardian);
   await page.getByRole("button", { name: "Count Zoë in" }).click();
-  await expect(page.locator("[data-cup-status]")).toContainText("Zoë T. is on the list! We don't see this semester's fee yet");
+  await expect(page.locator("[data-cup-status]")).toContainText("Zoë T. is on the list! We don't see the membership fee yet");
   await expect(page.getByRole("button", { name: "Locked in" })).toBeDisabled();
   expect((await db.query("SELECT member, plan FROM club_cup_entry WHERE kid_id=$1", [kidId])).rows[0]).toEqual({ member: true, plan: "club" });
   // The lineup card shows up without a reload.
@@ -454,14 +454,14 @@ test("the cup page: members are sent to sign in and pick their kids; a new famil
   await expect(page.locator("#registration-intro")).toContainText("Sunset Duckies Cup Vol. 02");
   await expect(page.locator("#cup-covers")).toBeVisible();
   await expect(page.locator("#membership-covers")).toBeHidden();
-  await expect(page.getByLabel("Training rhythm", { exact: true })).toBeHidden();
+  await expect(page.locator("#membership-covers").getByText(/No fixed schedule/)).toBeHidden();
   await page.goto("/sunset-duckies-cup-vol-2#register", { waitUntil: "domcontentloaded" });
   await form.getByText("Not a member (yet)", { exact: true }).click();
   await form.getByRole("link", { name: /Join the club too/ }).click();
   await page.waitForURL(/\/register\?plan=both$/);
   await expect(page.locator("#membership-covers")).toBeVisible();
   await expect(page.locator("#cup-included")).toBeVisible();
-  await expect(page.getByLabel("Training rhythm", { exact: true })).toBeVisible();
+  await expect(page.locator("#membership-covers").getByText(/No fixed schedule/)).toBeVisible();
   await expect(page.locator("#registration-scope")).toContainText("September 2026 semester");
   // Nobody new is on the list until a form is signed.
   expect((await db.query("SELECT count(*)::int AS n FROM club_cup_entry WHERE edition=$1", [CUP_TERM])).rows[0].n).toBe(1);

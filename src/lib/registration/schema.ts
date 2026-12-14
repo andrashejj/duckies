@@ -41,9 +41,8 @@ const childFields = {
       return date <= new Date() && date >= earliest;
     }, "Enter a valid child's date of birth."),
   medicalNotes: z.string().trim().max(2000),
-  // Training is all that membership covers; families pick the rhythm. A cup
-  // entry has no training, so the server only insists on it for semesters.
-  sessionsPerWeek: z.enum(["1", "2"]).optional(),
+  // Keep numeric choices readable for historical registrations.
+  sessionsPerWeek: z.enum(["1", "2", "flexible"]).optional(),
 };
 const signedOnceFields = {
   version: z.literal(WAIVER_VERSION),
@@ -152,7 +151,8 @@ export const paymentSchema = z
   .object({
     term: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/),
     status: z.enum(["paid", "unpaid", "waived"]),
-    amountMur: z.number().min(0).max(1000000).multipleOf(0.01).nullable(),
+    amountMur: z.number().min(0).max(1000000).multipleOf(0.01).nullable().default(null),
+    amountUsd: z.number().min(0).max(1000000).multipleOf(0.01).nullable().default(null),
     note: text(1000),
   })
   .strict();

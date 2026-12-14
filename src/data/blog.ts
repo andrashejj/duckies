@@ -74,8 +74,79 @@ export interface BlogPost {
 export const blog = {
   name: "The Logbook",
   tagline:
-    "Field notes from the club — trips, comps, and the days that didn't fit the Monday/Friday rhythm.",
+    "Field notes from the Duckies, from the shorebreak at Tamarin to the reefs off Le Morne.",
   posts: [
+    {
+      slug: "follow-the-swell",
+      title: "One semester",
+      titleAccent: "following the swell",
+      kicker: "A note from Andras",
+      dateLabel: "14 December 2026",
+      dateISO: "2026-12-14",
+      location: "Tamarin & Le Morne, Mauritius",
+      excerpt: "We picked a date for the Cup. The ocean gave us a flat day. Next semester, we’re letting the waves pick our training days.",
+      facts: [
+        { value: "1 semester", label: "to try this out" },
+        { value: "7–15", label: "roughly the age of the crew" },
+        { value: "Little Reef", label: "on a one-metre day" },
+        { value: "WhatsApp", label: "when and where to meet" },
+      ],
+      intro: [
+        "One of my favourite things about this year was watching the parents get better at surfing. You go in to help your kid catch a wave and a few months later you’re both paddling out to the reef.",
+        "On Mondays and Fridays we’d warm up together on the sand in Tamarin. Then some families would head for the shorebreak and others would paddle out to Dal. Then came the early mornings in La Gaulette, loading boards onto boats for Little Reef. Some kids were working on their first take-off. Others wanted to know how to get one more turn out of a wave.",
+        "It’s a lot to put together twice a week. You need parents in the water, someone to coach, and on boat days you’ve got to line up the crew and the instructors. Then you need waves. Anyone who was at our very flat Cup this year knows how much say we get in that last bit.",
+      ],
+      sections: [
+        {
+          title: "Good news for the bay",
+          accent: "sun",
+          body: "Local surf schools have offered to put together regular sessions for kids at Tamarin Bay. I’m really happy about that. Having a familiar spot and seeing the same friends every week is a big part of what got our kids hooked. The details are still taking shape and I can’t wait to see what the schools come up with.",
+        },
+        {
+          title: "Even if it’s six in the morning",
+          accent: "teal",
+          body: "For one semester, Sunset Duckies is giving up the Monday and Friday slot. We’ll go when the swell suits the kids. That might mean a 6am boat to Little Reef or Manawa at Le Morne, a paddle out at Dal around lunchtime, or an afternoon at Blackstone or Tamarin Bay. There’s no set number of sessions a week. We’ll share the plan on WhatsApp, including where to meet and whether we’re paddling or taking a boat.",
+        },
+        {
+          title: "What can your duckie ride already?",
+          accent: "coral",
+          body: "Think Little Reef on a day when the waves are about a metre. Can your child pick one, catch it and ride along the face? That’s roughly where we’re starting. The crew will mostly be aged 7 to 15. There’s no need to have a great cutback or a heat under your belt. If you’re still working on standing up in the whitewater, a local surf school is a good place to start.",
+        },
+        {
+          title: "What happens after the take-off?",
+          accent: "lilac",
+          body: "That’s the bit I’m excited about. Where can you find speed on this wave? Can you make it past that section and get another turn in? And if you’ve got two minutes left in a heat, do you take the next wave or let it go? We want kids who love those questions to get a proper go at performance surfing. For some, that might lead to competing here in Mauritius and eventually overseas.",
+        },
+        {
+          title: "Already chipped in? You’re in for life.",
+          accent: "sun",
+          body: `If you paid for club membership this year or in an earlier semester, you’re a lifetime member. No top-up, no renewal. New families pay ${site.membership.feeLabel}. ${site.membership.fundingNote}`,
+        },
+      ],
+      outro: "Thanks to every parent who got wet, the boat crews from La Gaulette and the coaches who took the kids out this year. Let’s give it a semester and see where the waves take us.",
+      cover: {
+        src: "/media/logbook/roll/little-reef-paddle-out.webp",
+        alt: "Young Duckies paddling out over Little Reef at first light.",
+        caption: "Little Reef, Le Morne. Sometimes the Sunset Duckies are up for sunrise.",
+      },
+      roll: {
+        title: "A day at",
+        titleAccent: "Little Reef",
+        photos: [{ slug: "little-reef-lineup", alt: "The crew waiting for a set at Little Reef." }],
+        clips: [
+          { slug: "little-reef-kids-on-wave", title: "Sharing a wave" },
+          { slug: "little-reef-long-wave", title: "One long ride at Little Reef" },
+        ],
+      },
+      cta: {
+        kicker: "Joining the crew",
+        title: "Where does your",
+        titleAccent: "duckie surf?",
+        body: "Tell us about the waves your child rides and what they’d like to work on. One parent or guardian from each family joins us in the water for the whole session, including the first one.",
+        primary: { label: "Talk to us on WhatsApp", href: site.whatsappUrl, external: true },
+        secondary: { label: "How to join", href: "/#how-to-join" },
+      },
+    },
     cupEventPlan,
     cupContentPlan,
     {
@@ -147,9 +218,9 @@ export const blog = {
           "If you’ve got roots here and want to give back, the commitment is to show up every Monday and Friday, plan the sessions and help parents figure out what their kids are ready for next. I’d be there to help as you take the lead.",
           "I’d love for families to be able to count on those two afternoons long after we leave. And yes, I hope one day we’ll get to cheer on a duckie from our beach break surfing for Mauritius on the world stage.",
         ],
-        invitation: "If you can see yourself leading the club, come find me at our usual spot in Tamarin Bay at 6pm after training on Monday or Friday.",
+        invitation: "December update — our plans have changed. We’re following the swell for one semester. Read the new surf plan before heading to the bay.",
         signoff: "Sunset… Duckies!",
-        primary: { label: "Find us on WhatsApp", href: site.whatsappUrl, external: true },
+        primary: { label: "Read the new surf plan", href: "/blog/follow-the-swell" },
       },
     },
     {
@@ -169,6 +240,7 @@ export const blog = {
         { value: "October", label: "next competition planned" },
       ],
       intro: [
+        `December update — the September fees and timetable below are historical. Membership is now ${site.membership.feeLabel}. ${site.membership.paidNote}`,
         "Hope you had a great summer. We missed you soo much. Looking down, I think my belly could also use some training :D. So let's get down to business.",
       ],
       sections: [

@@ -1,3 +1,4 @@
+import { membership } from "../lib/registration/policy";
 import { shop } from "./shop";
 
 export const site = {
@@ -8,22 +9,14 @@ export const site = {
   location: "Tamarin Bay, Mauritius",
   locale: "en_MU",
   description:
-    "Kids' surf club in Tamarin Bay. A small crew of young surfers paddling out twice a week.",
+    "Performance surfing in Mauritius for kids around 7–15 who already ride reef waves. For one semester we’re following the swell, with no fixed schedule.",
   ogImage: {
     path: "/media/andras-hejj.jpg",
     width: 1504,
     height: 1600,
     alt: "Andras and a young Sunset Duckie hoisting their boards overhead under a Tamarin Bay blue sky.",
   },
-  membership: {
-    oneChildFeeMur: 3000,
-    familyFeeMur: 5000,
-    feeLabel: "Rs 3,000 one kid · Rs 5,000 family",
-    feeLabelLong: "Rs 3,000 for one child or Rs 5,000 for a family, per semester",
-    bringYourOwn: ["surfboard", "wetsuit or rashie"],
-    fundingNote:
-      "Volunteers run the club and our weekly sessions. Families pool their membership fees to pay for things we use together, like boats for trips to Le Morne, professional surf instructors for bigger waves and T-shirts for the Cup.",
-  },
+  membership,
   whatsappUrl:
     "https://chat.whatsapp.com/Gmym4Kglwtw2b8mA2ETIdj?mode=gi_t",
   sponsorContactUrl:
@@ -46,21 +39,9 @@ export const site = {
   ],
   stats: [
     { value: "100%", label: "kids in the lineup" },
-    { value: "2x", label: "training sessions a week" },
-    { value: "4x", label: "club comps each year" },
-    { value: "Sunset", label: "every session" },
-  ],
-  schedule: [
-    {
-      day: "Monday",
-      time: "4:00-6:00pm",
-      focus: "Technique, confidence, whitewater reps.",
-    },
-    {
-      day: "Friday",
-      time: "4:00-6:00pm",
-      focus: "Progression, free surf, longer water time.",
-    },
+    { value: "7–15", label: "typical ages" },
+    { value: "1 m", label: "reef wave to ride" },
+    { value: "1", label: "semester following the swell" },
   ],
   competition: {
     label: "Quarterly beach comp",
@@ -1528,7 +1509,7 @@ export const site = {
     form: {
       title: "Lock in your spot.",
       intro:
-        "Members: sign in with the email on your club registration and tick who's coming — no form, your club waiver already covers the Cup, and it's free while the semester fee is paid. New to us? Pick the Cup alone or a semester membership with it, then fill in the one registration form + waiver (≈5 min, no login).",
+        "Members: sign in with the email on your club registration and tick who's coming — no form, your club waiver already covers the Cup, and entry is free for members. New to us? Pick the Cup alone or lifetime membership with it, then fill in the one registration form + waiver (≈5 min, no login).",
       footnote:
         "Siblings? Add them all on the same form — one signature covers every kid. Friends + family don't need to register, just come along. Spots stay pending until Andras confirms the fee — members skip that part.",
       // Local families shouldn't sit it out over money.
@@ -1537,20 +1518,20 @@ export const site = {
       memberLabel: "Already a Sunset Duckie",
       memberSub: "club member · surfs free",
       guestLabel: "Not a member (yet)",
-      guestSub: "Cup entry or semester membership",
+      guestSub: "Cup entry or lifetime membership",
       // Signed in, but no kid is registered under that email.
       noKidsTitle: "No duckies under this email.",
       noKidsText:
-        "We match kids to the guardian email on their club registration. Registered under another address — yours or the other parent's? Sign in with that one. New to the club? Choose Cup-only entry or semester membership, no login needed.",
+        "We match kids to the guardian email on their club registration. Registered under another address — yours or the other parent's? Sign in with that one. New to the club? Choose Cup-only entry or lifetime membership, no login needed.",
       memberHint:
         "Sign in with the email on your club registration and we bring you back here to tick who's coming. Your waiver already covers the Cup — no form.",
       guestHint:
         "One form for the whole family: every kid, the guardians, the waiver and your signature (≈5 min, no login). Your kids are on the list as soon as you sign; Andras confirms the spot once the fee is paid.",
       // The Cup alone, or the club with it — the one choice a new family makes.
-      planLabel: "Just the Cup, or the whole semester?",
+      planLabel: "Just the Cup, or lifetime membership?",
       plans: [
         { value: "cup", title: "Just the Cup", price: "Rs 1,000 per child", text: "One afternoon of heats on 16 October. No training, no membership.", submitLabel: "Count us in" },
-        { value: "both", title: "Join the club too", price: "Rs 3,000 per child · Rs 5,000 per family", text: "Per semester, including regular training and free Cup entry. Add siblings on the same form.", submitLabel: "Join the club + Cup" },
+        { value: "both", title: "Join the club too", price: membership.feeLabel, text: "Includes free entry to this Cup. Add siblings on the same form.", submitLabel: "Join the club + Cup" },
       ],
     },
   },
@@ -1566,7 +1547,7 @@ export const site = {
       },
       {
         title: "One parent gets wet",
-        text: "Every family must have at least one parent or guardian in the water for the full session, including a new duckie's free first session. We had too many gnarly situations last semester to continue with parents watching only from the beach.",
+        text: "Every family must have at least one parent or guardian in the water for the full session, including a new duckie's first community session. We had too many gnarly situations last semester to continue with parents watching only from the beach.",
       },
       {
         title: "Coach trains, doesn't babysit",
@@ -1576,15 +1557,15 @@ export const site = {
   },
   ageGuide: {
     kicker: "★ Is your duckie ready?",
-    rangeLabel: "Usually 7 yrs +",
-    headline: "Built for kids 7 and up.",
+    rangeLabel: "Usually 7–15",
+    headline: "Ready for the reef?",
     intro:
-      "We surf the shorebreak, so every duckie has to be water-confident from day one. Most Duckies are 7 or older, but younger children can join too. Discuss their readiness and support needs with the head coach. The one thing that really matters:",
+      "This group is for kids around 7–15 who can already catch and ride a reef wave of about a metre, like Little Reef on a small day.",
     requirements: [
       {
         photo: "wading-in",
         title: "Swim alone & well",
-        text: "Confident swimming on their own in open water — not just the pool. This is the non-negotiable. Surf skills like paddling and popping up come later, with the crew.",
+        text: "Kids need to swim confidently on their own in open water.",
       },
     ],
     footnote: "Not quite there yet? Message on WhatsApp — we'll tell you what to work on first.",
@@ -1597,7 +1578,7 @@ export const site = {
     kicker: "★ How to join · 4 steps",
     headline: "How to join the club, in four steps.",
     intro:
-      "We're volunteer-run. The path is short: meet the crew on WhatsApp, register your duckie and sign the waiver online, take one free first session, then pay the semester fee — Andras confirms it and you're a member.",
+      "We're volunteer-run. The path is short: meet the crew on WhatsApp, register your duckie and sign the waiver online, try a community session for free, then pay the one-off fee if you’re new — Andras confirms it and you're a member.",
     steps: [
       {
         id: "whatsapp",
@@ -1637,26 +1618,26 @@ export const site = {
         id: "try",
         accent: "lilac",
         tag: "Step 03 · meet us in the water",
-        title: "Take your free first session.",
+        title: "Take your first community session.",
         body:
-          "The semester kickoff on Friday 11 September from 4-6pm is open to everyone and can be a new duckie's free first session. At least one parent or guardian from every family must join in the water for the full session. After the free first session, regular Monday and Friday training is for members only.",
+          "Check WhatsApp for the time and meeting point. At least one parent or guardian from every family must join in the water for the full session. After the first community session, training is for members only.",
         actions: [
           {
-            label: "See the weekly rhythm",
+            label: "How we choose a session",
             href: "#schedule",
             variant: "secondary",
             external: false,
           },
         ],
-        footnote: "Joining later in the semester? Message us before your free first session.",
+        footnote: "Joining later in the semester? Message us before your first community session.",
       },
       {
         id: "register",
         accent: "coral",
         tag: "Step 04 · make it official",
-        title: "Pay the semester fee.",
+        title: "Join for life.",
         body:
-          "Once you know you're in, pay the semester fee — Rs 3,000 for one child or Rs 5,000 for a family, cash or transfer to Andras. Only he marks it as paid, and that's the moment your duckie goes from pending to member. Membership covers regular Monday and Friday training (you pick one or two sessions a week) and nothing else — gear, the Cup and other events are separate.",
+          `${membership.feeLabel}. ${membership.paidNote} ${membership.fundingNote}`,
         actions: [
           {
             label: "Ask Andras for payment details",
@@ -1669,11 +1650,11 @@ export const site = {
       },
     ],
     waiverSummary: [
-      "Covers everything ducky — weekly trainings, the cup, and any other club events.",
+      "Covers everything ducky — training sessions, the cup, and any other club events.",
       "Surfing carries inherent risk — waves, rocks, board contact, marine life, sun.",
       "The club is volunteer-run. Safety measures are in place, but participation is at your own risk.",
       "Your kid can swim confidently in open water — waves up to ~2 m and currents, agreed with the head coach.",
-      "Every family has at least one parent or guardian in the water for the full session, including a new duckie's free first session.",
+      "Every family has at least one parent or guardian in the water for the full session, including a new duckie's first community session.",
       "The crew surfs the reef at Dal from time to time — your kid may join when the coach calls it.",
       "Coaches may make reasonable medical decisions in an emergency if you can't be reached.",
       "Photo / video opt-in is your choice, ticked on the form.",
@@ -1682,11 +1663,11 @@ export const site = {
   pillars: [
     {
       title: "Get good at surfing",
-      text: "Two sessions a week, kids training together, real reps in the water — not a lesson.",
+      text: "Work on wave selection, speed and turns with the crew.",
     },
     {
-      title: "Sunset sessions",
-      text: "Sessions land at golden hour in Tamarin Bay.",
+      title: "Follow the swell",
+      text: "We choose the time and spot for each session on WhatsApp.",
     },
     {
       title: "A local crew",

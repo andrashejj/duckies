@@ -2,13 +2,24 @@
 export const WAIVER_VERSION = "2026-09-20.1";
 export const RECOMMENDED_AGE = 7;
 export const youngerChildWarning = `Most Duckies are ${RECOMMENDED_AGE} or older. Younger children can join; please discuss their readiness and support needs with the head coach before their first session. The swimming and parent-in-the-water requirements still apply.`;
+export const membership = {
+  feeLabel: "USD 100 per family, paid once",
+  paidNote: "Already paid a club membership fee? You’re a lifetime member. No renewal needed.",
+  fundingNote: "Most sessions are community-led and cost nothing extra. When we hire a boat, bring in an outside coach or run a paid event, the families taking part split the cost. We’ll share the price on WhatsApp before you commit.",
+} as const;
+export function paymentAmount(payment: { amountUsd?: string | number | null; amountMur?: string | number | null }) {
+  if (payment.amountUsd != null) return `USD ${Number(payment.amountUsd)}`;
+  if (payment.amountMur != null) return `Rs ${Number(payment.amountMur)}`;
+  return null;
+}
 export const membershipCovers = {
   included: [
-    "Regular club training on Monday and Friday, 4–6pm, at Tamarin Bay — you choose one or two sessions a week.",
+    "For one semester we’re following the swell. No fixed schedule or weekly quota. We’ll post the time and spot for each session on WhatsApp.",
   ],
   excluded: [
+    membership.fundingNote,
     "Gear: every duckie brings their own surfboard and a wetsuit or rashie (we recommend a wetsuit). The club does not lend, rent or store gear, and there is no club rashie.",
-    "Competitions such as the Sunset Duckies Cup, socials and other events — these are organised and ticketed separately.",
+    "Check each competition or social event for entry fees and member discounts.",
   ],
 } as const;
 export const waiver = {

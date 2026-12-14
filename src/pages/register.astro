@@ -22,7 +22,7 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
   <main class={registrationSheet}>
     <Kicker as="a" href="/">Sunset Duckies · Tamarin Bay</Kicker>
     <SectionTitle as="h1" id="registration-title" class="mt-6">Club membership <span class="font-accent italic">or Cup?</span></SectionTitle>
-    <p id="registration-intro" data-paid="One form for the whole family: add every duckie, then sign once for all of them. Your membership is paid, so this completes the registration. A parent or legal guardian can fill it in and sign without an account." data-pending="One form for the whole family: add every duckie, then sign once for all of them. Fill it in and sign now; each place is confirmed once the semester fee is paid — Rs {child} for one child or Rs {family} for a family — and Andras marks it in the club records. A parent or legal guardian can fill it in and sign without an account." data-cup={`One form for the whole family: add every child coming, then sign once for all of them. This completes their entry for the ${CUP_LABEL}. A parent or legal guardian can fill it in and sign without an account.`} class={`mt-4 ${bodyCopy}`}>One form for the whole family: add every duckie, then sign once for all of them. A parent or legal guardian can fill it in and sign without an account.</p>
+    <p id="registration-intro" data-paid="One form for the whole family: add every duckie, then sign once for all of them. Your membership is paid, so this completes the registration. A parent or legal guardian can fill it in and sign without an account." data-pending={`Sign once for all your children. Lifetime membership is ${site.membership.feeLabel}. ${site.membership.paidNote} Andras confirms payments in the club records.`} data-cup={`One form for the whole family: add every child coming, then sign once for all of them. This completes their entry for the ${CUP_LABEL}. A parent or legal guardian can fill it in and sign without an account.`} class={`mt-4 ${bodyCopy}`}>One form for the whole family: add every duckie, then sign once for all of them. A parent or legal guardian can fill it in and sign without an account.</p>
     <p id="registration-status" class={memberStatus} role="status" aria-live="polite"></p>
     <noscript><p class="mt-4">Please enable JavaScript to complete the registration form.</p></noscript>
     <p id="registration-scope" hidden class={`${registrationPanel} border-teal-600 bg-teal-600/10 font-semibold`}></p>
@@ -39,11 +39,11 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
       </div>
       <div class="mt-7 border-t-2 border-dashed border-edge pt-6">
         <SectionTitle size="none" class="text-2xl">Once this link expires</SectionTitle>
-        <p id="another-child-copy" class="mt-2" data-club={`A duckie who comes along later starts a fresh form of their own — and Rs ${site.membership.familyFeeMur.toLocaleString("en-US")} still covers a whole family for the semester. The first guardian's details carry over in this browser tab.`} data-cup="A child who comes along later starts a fresh entry of their own. The first guardian's details carry over in this browser tab.">A duckie who comes along later starts a fresh form of their own.</p>
+        <p id="another-child-copy" class="mt-2" data-club="A sibling joining later needs their own registration. Tell Andras if your family has already paid." data-cup="A child who comes along later starts a fresh entry of their own. The first guardian's details carry over in this browser tab.">A duckie who comes along later starts a fresh form of their own.</p>
         <Cta id="register-another" href="/register" variant="secondary" class="mt-4">Register another child</Cta>
       </div>
     </section>
-    <form id="registration-form" data-waiver-version={WAIVER_VERSION} data-semester-label={semester?.label ?? ""} data-child-fee={semester?.childFeeMur ?? 0} data-family-fee={semester?.familyFeeMur ?? 0} class={`${memberForm} [&_[aria-invalid=true]]:border-alert! [&_[aria-invalid=true]]:outline-alert!`} hidden>
+    <form id="registration-form" data-waiver-version={WAIVER_VERSION} data-semester-label={semester?.label ?? ""} class={`${memberForm} [&_[aria-invalid=true]]:border-alert! [&_[aria-invalid=true]]:outline-alert!`} hidden>
       <p id="invitation-label" class={registrationPanel}></p>
       <RegistrationPlan semester={semester} />
       <section id="cup-covers" hidden class={registrationPanel}>
@@ -56,7 +56,7 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
         </ul>
         <h3 class="mt-5 font-bold">Not included</h3>
         <ul class="mt-2 list-disc space-y-2 pl-5">
-          <li>Club membership and regular training. The Cup is a one-day event; joining the club is a separate step.</li>
+          <li>Club membership and training. The Cup is a one-day event; joining the club is a separate step.</li>
           <li>Gear: the club does not lend, rent or store boards, wetsuits or rashies.</li>
         </ul>
         <p class="mt-4 text-sm">The Cup welcomes younger children too. Every child must swim confidently in open water, and at least one parent or guardian from every family stays on the beach for the whole afternoon.</p>
@@ -64,14 +64,14 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
       <section id="membership-covers" class={registrationPanel}>
         <h2 class="font-display text-2xl">What your membership covers</h2>
         <ul class="mt-3 list-disc space-y-2 pl-5">{membershipCovers.included.map(text => <li>{text}</li>)}<li id="cup-included" hidden>Entry to the {CUP_LABEL} on Friday 16 October at Tamarin Bay — free for members, no separate form.</li></ul>
-        <h3 class="mt-5 font-bold">Nothing else is included</h3>
+        <h3 class="mt-5 font-bold">What costs extra</h3>
         <ul class="mt-2 list-disc space-y-2 pl-5">{membershipCovers.excluded.map(text => <li>{text}</li>)}</ul>
-        <p class="mt-4 text-sm">Sunset Duckies welcomes younger children too. Every child must swim confidently in open water, and at least one parent or guardian from every family joins them in the water for the full session.</p>
+        <p class="mt-4 text-sm">{site.ageGuide.intro} Every child must swim confidently in open water, and at least one parent or guardian from every family joins them in the water for the full session.</p>
       </section>
       <div id="children" class={memberForm}></div>
       <div class={registrationPanel}>
         <h2 class="font-display text-2xl">Brothers and sisters</h2>
-        <p id="siblings-copy" class="mt-2" data-club={`Add every duckie from your family here. Everything below — guardians, emergency contact, the waiver and your signature — is filled in once and covers all of them, and one family fee of Rs ${site.membership.familyFeeMur.toLocaleString("en-US")} covers the semester for the whole family.`} data-cup="Add every child from your family here. Everything below — guardians, emergency contact, the waiver and your signature — is filled in once and covers all of them.">Add every duckie from your family here; you sign once for all of them.</p>
+        <p id="siblings-copy" class="mt-2" data-club="Add all your children here. One signature and one lifetime membership fee cover the family." data-cup="Add every child from your family here. Everything below — guardians, emergency contact, the waiver and your signature — is filled in once and covers all of them.">Add every duckie from your family here; you sign once for all of them.</p>
         <Cta id="add-child" type="button" variant="secondary" size="sm" class="mt-4">Add another child</Cta>
         <p id="children-status" class={memberStatus} role="status" aria-live="polite"></p>
       </div>
@@ -137,10 +137,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
         <label data-label="dateOfBirth">Date of birth<input data-field="dateOfBirth" type="date" required /></label>
         <p class="text-sm">Most Duckies are {RECOMMENDED_AGE} or older. Younger children can join too.</p>
         <p data-age-warning hidden class="rounded-xl border-2 border-alert p-3 text-sm font-bold text-alert" role="status" aria-live="polite">{youngerChildWarning}</p>
-        <div data-rhythm class="contents">
-          <label data-label="sessionsPerWeek">Training rhythm<select aria-label="Training rhythm" data-field="sessionsPerWeek" required><option value="">Choose…</option><option value="2">Twice a week — Monday + Friday</option><option value="1">Once a week — Monday or Friday</option></select></label>
-          <p class="text-sm">Membership covers training and nothing else. You can change the rhythm with the coach during the semester.</p>
-        </div>
         <label data-label="medicalNotes">Medical conditions, allergies or medication<textarea data-field="medicalNotes" maxlength="2000" rows="3" placeholder="Write none if there is nothing to flag."></textarea></label>
         <p class="text-sm">These details are available to club organisers. Please tell the head coach if anything changes.</p>
         <button data-remove-child type="button" class={`justify-self-start ${textButton}`} hidden>Remove this child</button>
@@ -277,8 +273,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
         label.firstChild!.textContent = `${label.dataset.text}${suffix}`;
         if (!input) continue;
         input.name = `child-${block.dataset.slot}-${label.dataset.label}`;
-        // A <select> inside a <label> folds its options into the accessible
-        // name, so the rhythm keeps naming itself.
         if (input.hasAttribute("aria-label")) input.setAttribute("aria-label", `${label.dataset.text}${suffix}`);
       }
       // A child whose waiver is already signed stays on the form: only the
@@ -317,7 +311,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
     if (values) {
       for (const name of ["childName", "dateOfBirth", "medicalNotes"])
         childField(block, name).value = values[name] ?? "";
-      (block.querySelector('[data-field="sessionsPerWeek"]') as HTMLSelectElement).value = values.sessionsPerWeek ?? "";
     }
     updateAgeWarning();
     block.querySelector<HTMLButtonElement>("[data-remove-child]")!.addEventListener("click", () => {
@@ -330,7 +323,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
     block.querySelector<HTMLInputElement>('[data-field="photo"]')!.addEventListener("change", () => void uploadPhoto(block));
     block.querySelector<HTMLButtonElement>("[data-remove-photo]")!.addEventListener("click", () => void uploadPhoto(block, true));
     children.append(block);
-    applyTerm(block);
     renumberChildren();
     return block;
   }
@@ -340,13 +332,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
     block.scrollIntoView({ behavior: "smooth", block: "center" });
     childField(block, "childName").focus({ preventScroll: true });
   });
-  // A cup entry buys one afternoon, not training, so it has no rhythm to pick.
-  function applyTerm(block: HTMLElement) {
-    const rhythm = block.querySelector<HTMLElement>("[data-rhythm]")!;
-    rhythm.hidden = cup;
-    rhythm.classList.toggle("contents", !cup);
-    (block.querySelector('[data-field="sessionsPerWeek"]') as HTMLSelectElement).required = !cup;
-  }
   // The next sibling starts a fresh form for the same thing.
   function offerAnotherChild() {
     document.querySelector<HTMLAnchorElement>("#register-another")!.href = `/register?plan=${formPlan}`;
@@ -395,9 +380,7 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
     form.scrollIntoView({ behavior: "smooth" });
   }
   editButton.addEventListener("click", edit);
-  type Scope = { cup: boolean; cupIncluded: boolean; termLabel: string; paid: boolean; childFeeMur: number; familyFeeMur: number };
-  // Title, fees, what is covered and the training rhythm all follow what the
-  // form is for: the Cup, the club, or both.
+  type Scope = { cup: boolean; cupIncluded: boolean; termLabel: string; paid: boolean };
   function present(scope: Scope | null) {
     cup = Boolean(scope?.cup);
     formPlan = cup ? "cup" : scope?.cupIncluded ? "both" : "club";
@@ -409,22 +392,20 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
     scopeNote.hidden = !scope;
     if (scope)
       scopeNote.textContent = cup
-        ? `${scope.termLabel} · This form is for the Cup only. Club membership and regular training are not included.`
+        ? `${scope.termLabel} · This form is for the Cup only. Club membership and training are not included.`
         : scope.cupIncluded
-          ? `${scope.termLabel} · This form covers club membership and your Cup entry. The semester membership fee covers both.`
-          : `${scope.termLabel} · This form is for club membership and regular training. To enter the Cup, tick your duckies in on the Cup page once you've signed.`;
+          ? `${scope.termLabel} · This form covers club membership and your Cup entry. The one-off membership fee covers both.`
+          : `${scope.termLabel} · This form is for club membership and training. To enter the Cup, tick your duckies in on the Cup page once you've signed.`;
     submit.textContent = `Sign and submit ${registrationLabel}`;
     const intro = document.querySelector<HTMLElement>("#registration-intro")!;
-    const fee = (value: number) => value.toLocaleString("en-US");
     intro.textContent = !scope
       ? "One form for the whole family, for the club, the Cup or both: add every duckie, then sign once for all of them. A parent or legal guardian can fill it in and sign without an account."
-      : cup ? intro.dataset.cup! : scope.paid ? intro.dataset.paid! : intro.dataset.pending!.replace("{child}", fee(scope.childFeeMur)).replace("{family}", fee(scope.familyFeeMur));
+      : cup ? intro.dataset.cup! : scope.paid ? intro.dataset.paid! : intro.dataset.pending!;
     document.querySelector<HTMLElement>("#cup-covers")!.hidden = !scope || !cup;
     document.querySelector<HTMLElement>("#membership-covers")!.hidden = !scope || cup;
     document.querySelector<HTMLElement>("#cup-included")!.hidden = !scope?.cupIncluded;
     const siblings = document.querySelector<HTMLElement>("#siblings-copy")!;
     siblings.textContent = cup ? siblings.dataset.cup! : siblings.dataset.club!;
-    childBlocks().forEach(applyTerm);
   }
   function presentPlan() {
     const plan = chosenPlan();
@@ -433,8 +414,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
       cupIncluded: plan === "both",
       termLabel: plan === "cup" ? CUP_LABEL : form.dataset.semesterLabel!,
       paid: false,
-      childFeeMur: Number(form.dataset.childFee),
-      familyFeeMur: Number(form.dataset.familyFee),
     } : null);
   }
   planField.addEventListener("change", presentPlan);
@@ -474,7 +453,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
       const firstChild = addChildBlock()!;
       if (data.hasPhoto) keepExistingPhoto(firstChild);
       childField(firstChild, "childName").value = data.childName;
-      // A cup link signs the same waiver, but there is no membership or training rhythm to choose.
       present(data);
       const label = document.querySelector<HTMLElement>("#invitation-label")!;
       label.hidden = false;
@@ -504,7 +482,6 @@ const semester = (await semesters()).find((term) => term.isCurrent) ?? null;
       childName: childField(block, "childName").value,
       dateOfBirth: childField(block, "dateOfBirth").value,
       medicalNotes: childField(block, "medicalNotes").value,
-      ...(cup ? {} : { sessionsPerWeek: childField(block, "sessionsPerWeek").value }),
     }));
     body.guardians = Array.from(document.querySelectorAll("[data-guardian]")).map(block => Object.fromEntries(Array.from(block.querySelectorAll<HTMLInputElement>("input[data-field]:not([type=file])")).map(input => [input.dataset.field, input.value])));
     if (supersedes) body.supersedes = supersedes;

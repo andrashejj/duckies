@@ -53,8 +53,6 @@ export const GET = safeRoute(async ({ request, clientAddress }) => {
     cupIncluded: !isCupTerm(link.term) && Boolean(cupEntry.rowCount),
     // Registration comes first; the page says so unless the fee is already in.
     paid: await isPaid(link.kid_id, link.term),
-    childFeeMur: Number(link.child_fee_mur),
-    familyFeeMur: Number(link.family_fee_mur),
     expiresAt: link.expires_at,
     completedAt: link.completed_at,
     canDownload:

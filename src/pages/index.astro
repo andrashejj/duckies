@@ -7,7 +7,7 @@ import Kicker from "../components/ui/Kicker.astro";
 import SectionTitle from "../components/ui/SectionTitle.astro";
 import { eyebrowBadge } from "../lib/ui";
 const posts = [...blog.posts].sort((a, b) => b.dateISO.localeCompare(a.dateISO)).slice(0, 2);
-const title = `${site.name} | Kids surfing in Tamarin Bay`;
+const title = `${site.name} | Kids’ performance surfing in Mauritius`;
 ---
 <BaseLayout title={title} description={site.description} image="/media/og-home.jpg" imageAlt="The Sunset Duckies with their boards at Tamarin Bay." imageWidth={1200} imageHeight={630}>
   <section class="relative isolate overflow-hidden bg-ink-950">
@@ -36,7 +36,7 @@ const title = `${site.name} | Kids surfing in Tamarin Bay`;
       <div data-float class="mb-6">
         <span class={eyebrowBadge}>
           <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-coral-500"></span>
-          Monday + Friday · 4–6pm
+          One semester · Follow the swell
         </span>
       </div>
 
@@ -51,8 +51,8 @@ const title = `${site.name} | Kids surfing in Tamarin Bay`;
             <span class="block">No <span class="bg-sun-500 px-1 text-ink-950">cap</span>.</span>
           </h1>
           <p class="max-w-2xl text-base leading-7 text-white/88 sm:text-lg sm:leading-8 md:text-xl md:leading-9">
-            {site.name} is a surf club for kids in Tamarin. Two sessions a week, kids training
-            together, paddling out and riding home into the sunset.
+            {site.name} is a performance surf club for kids around 7–15 in Mauritius.
+            For one semester we’re dropping the weekly timetable. When the swell looks good, we go.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ const title = `${site.name} | Kids surfing in Tamarin Bay`;
           <Cta href={site.whatsappUrl} variant="secondary" target="_blank" rel="noreferrer" class="w-full">Slide into WhatsApp</Cta>
           <a data-account-link class="py-2 text-center text-sm font-semibold text-white underline underline-offset-4" href="/account">Member area</a>
           <p class="mt-1 text-center font-mono text-[0.68rem] uppercase tracking-[0.22em] text-white/65">
-            Mon + Fri · 4-6pm · Tamarin Bay
+            Next surf call on WhatsApp
           </p>
         </div>
       </div>
@@ -71,23 +71,25 @@ const title = `${site.name} | Kids surfing in Tamarin Bay`;
   <section id="how-to-join" class="surf-home-section surf-home-join">
     <div>
       <Kicker>New to the crew?</Kicker>
-      <SectionTitle class="mt-4">First surf?<br/><span class="font-accent italic">Come say hello.</span></SectionTitle>
-      <p class="mt-5">Message us before your first session. We’ll talk about your child’s swimming and what to bring, then get their registration and waiver sorted.</p>
+      <SectionTitle class="mt-4">Ready for<br/><span class="font-accent italic">Little Reef?</span></SectionTitle>
+      <p class="mt-5">{site.ageGuide.intro} No competition experience needed. For beginner lessons in the shorebreak, we recommend a local surf school.</p>
+      <p class="mt-4">We’ll work on picking a wave, finding speed and linking turns. For kids who want to compete, the goal is to get ready for heats in Mauritius and, one day, overseas.</p>
+      <p class="mt-4">Tell us on WhatsApp where your child surfs and what they’re riding. We’ll talk it through before you register.</p>
+      <p class="mt-4"><strong>Lifetime membership is {site.membership.feeLabel}.</strong> {site.membership.paidNote}</p>
       <p class="mt-4">{site.membership.fundingNote}</p>
-      <p class="mt-4">The first session is free. After that, membership is {site.membership.feeLabelLong}.</p>
       <div class="mt-6"><Cta href={site.whatsappUrl} target="_blank" rel="noreferrer">Say hello on WhatsApp</Cta></div>
       <a href="/register" class="surf-home-text-link">Already spoken to us? Register your duckie →</a>
     </div>
     <div id="how-it-works" class="surf-home-essentials">
       <h2>Before you paddle out</h2>
       <dl>
-        <div id="age-guide"><dt>Confident swimmers</dt><dd>Usually age 7 and up. Kids need to swim well on their own in open water. For younger children, discuss readiness with the head coach.</dd></div>
-        <div><dt>Parents get wet too</dt><dd>One parent or guardian from every family stays in the water for the full session, including the free first session.</dd></div>
+        <div id="age-guide"><dt>Confident swimmers</dt><dd>Kids need to swim well on their own in open water. For younger children, discuss readiness with the head coach.</dd></div>
+        <div><dt>Parents get wet too</dt><dd>One parent or guardian from every family stays in the water for the full session, including the first session.</dd></div>
         <div><dt>Bring your board</dt><dd>A surfboard and a wetsuit or rashie for every session. The club doesn’t lend, rent or store gear.</dd></div>
       </dl>
       <p>Volunteer-run and member-funded. Coaches run the training; families provide their children’s supervision.</p>
       <details class="surf-home-details"><summary>Fees, sessions & the waiver</summary>
-        <p>Pay the semester fee to Andras after your free first session; he confirms your membership.</p>
+        <p>Try a community session for free. If you decide to join, pay Andras once. Any boat or outside coaching costs are separate, even on your first outing.</p>
         <ul>{site.howToJoin.waiverSummary.map(line => <li>{line}</li>)}</ul>
         <a href="/register" class="surf-home-text-link">Registration & full waiver →</a>
       </details>
@@ -96,8 +98,14 @@ const title = `${site.name} | Kids surfing in Tamarin Bay`;
 
   <section id="schedule" class="surf-home-session">
     <div class="surf-home-section">
-      <div><Kicker>Meet us at the bay</Kicker><h2>Monday + Friday.<br/><span class="font-accent italic">4–6pm, Tamarin.</span></h2><p>Choose one or two sessions a week. Check WhatsApp for the latest surf call before heading down.</p></div>
-      <div class="surf-home-event"><p class="surf-home-eyebrow">Beach days with the whole crew</p><h3>{site.cupVol2.name}</h3><p>Heats, cheering from the sand, and a reason to get everyone together.</p><a href="/sunset-duckies-cup-vol-2" class="surf-home-text-link">Cup details & registration →</a><a href="/sunset-duckies-cup" class="surf-home-text-link">Look back at the first Cup →</a></div>
+      <div>
+        <Kicker>No fixed days or times</Kicker>
+        <h2>Wherever the<br/><span class="font-accent italic">waves take us.</span></h2>
+        <p>It might be 6am at Little Reef in Le Morne, a midday paddle at Dal or a late afternoon in Tamarin Bay. Blackstone and Manawa are in the mix too. Sometimes we paddle out, sometimes we take a boat.</p>
+        <p>We’ll post the time, meeting point and how we’re getting out on WhatsApp. If the conditions don’t suit the crew, we wait.</p>
+        <a href="/blog/follow-the-swell" class="surf-home-text-link">Why we’re trying this for one semester →</a>
+      </div>
+      <div class="surf-home-event"><p class="surf-home-eyebrow">Beach days with the whole crew</p><h3>{site.cupVol2.name}</h3><p>Heats, cheering from the sand, and a reason to get everyone together.</p><a href="/sunset-duckies-cup-vol-2" class="surf-home-text-link">Revisit Cup Vol. 02 →</a><a href="/sunset-duckies-cup" class="surf-home-text-link">Look back at the first Cup →</a></div>
     </div>
   </section>
 

@@ -8,8 +8,6 @@ export const semesterSchema = z
     label: z.string().trim().min(1).max(100),
     startsOn: z.iso.date().nullable(),
     endsOn: z.iso.date().nullable(),
-    childFeeMur: z.number().min(0).max(1000000).multipleOf(0.01),
-    familyFeeMur: z.number().min(0).max(1000000).multipleOf(0.01),
   })
   .strict()
   .refine(

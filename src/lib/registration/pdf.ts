@@ -105,10 +105,10 @@ export async function waiverPdf(snapshot: SignedSnapshot, payloadHash: string) {
     );
   } else {
     paragraph(
-      `Date of birth: ${r.dateOfBirth}. Training: ${r.sessionsPerWeek === "2" ? "twice a week (Monday + Friday)" : "once a week"}.`,
+      `Date of birth: ${r.dateOfBirth}. Training: ${r.sessionsPerWeek === "flexible" ? "flexible, depending on swell" : r.sessionsPerWeek === "2" ? "twice a week (Monday + Friday)" : "once a week"}.`,
     );
     paragraph(
-      "Membership covers club training only. Gear, competitions and other events are not included.",
+      "Lifetime membership costs USD 100 once per family. Previous membership payments count. Families taking part share boat, outside coaching and paid event costs.",
     );
   }
   r.guardians.forEach((g, index) =>

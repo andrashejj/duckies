@@ -138,8 +138,9 @@ test("a guardian's page shows their own duckies, records and standing — and no
   await expect(portrait).not.toHaveAttribute("src", staged!);
   expect((await db.query("SELECT source FROM club_kid_photo WHERE kid_id=$1", [mine])).rows[0].source).toBe("guardian");
   // Secondary dates and fees stay available without dominating the family page.
-  await page.getByText("Club dates & semester fees", { exact: true }).click();
-  await expect(page.getByRole("list", { name: "Upcoming club dates" }).getByText("Monday training").first()).toBeVisible();
+  await page.getByText("Club dates & lifetime membership", { exact: true }).click();
+  await expect(page.getByRole("list", { name: "Upcoming club dates" }).getByText(/Monday training|Friday training/)).toHaveCount(0);
+  await expect(page.getByText(/No fixed schedule/)).toBeVisible();
   await expect(page.getByText("September 2026 semester").first()).toBeVisible();
   // The record and the history are one click away.
   await passes.first().getByText("Details, history + changes").click();
@@ -148,7 +149,7 @@ test("a guardian's page shows their own duckies, records and standing — and no
   await expect(passes.first().getByRole("button", { name: "Remove photo" })).toBeVisible();
   await expect(passes.first().getByRole("link", { name: "Download PDF" })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(page.getByText("Rs 3,000", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("USD 100", { exact: false }).first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: "test-results/members-profile-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
